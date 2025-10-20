@@ -1,6 +1,8 @@
-import 'dotenv/config';
+import { config } from 'dotenv';
 import app from './app.js';
 import connectDB from './config/db.js';
+
+config();
 
 const PORT = process.env.PORT ? Number(process.env.PORT) : 4000;
 const MONGO_URI = process.env.MONGO_URI || 'mongodb://localhost:27017/course_project_db';

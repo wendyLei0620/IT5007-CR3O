@@ -1,6 +1,5 @@
 import type { Request, Response } from 'express';
 import { UserService, AuthError } from '../services/user.service.js';
-import { formatValidationError } from '../utils/error.utils.js';
 
 
 // ------------------------------------------------------------
@@ -21,10 +20,17 @@ export const list = async (_req: Request, res: Response) => {
 export const create = async (req: Request, res: Response) => {
   try {
     const newUser = await UserService.create(req.body);
-    res.status(201).json({ ok: true, data: newUser });
+    res.status(201).json({ 
+      ok: true, 
+      data: newUser,
+      message: 'User created successfully. Please check your email to verify your account.'
+    });
   } catch (err: any) {
-    const formattedError = formatValidationError(err);
-    res.status(400).json({ ok: false, error: formattedError });
+    console.error('Error creating user:', err);
+    res.status(err.status ||500).json({ 
+      ok: false, 
+      error: 'Failed to create user' 
+    });
   }
 }
 
@@ -50,12 +56,12 @@ export const login = async (req: Request, res: Response) => {
         token,
         user
       });
-    } catch (error: any) {
-      if( error instanceof AuthError ){
-        return res.status(error.status).json({ ok: false, error: error.message });
+    } catch (err: any) {
+      if( err instanceof AuthError ){
+        return res.status(err.status).json({ ok: false, error: err.message });
       }
-      
-      console.error('Login error:', error);
+
+      console.error('Login error:', err);
       res.status(500).json({ ok: false, error: 'Server error during authentication' });
     }
 };

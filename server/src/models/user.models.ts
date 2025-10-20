@@ -16,6 +16,8 @@ export interface IUserData {
   isPhoneVerified: boolean;
   createdAt: Date;
   updatedAt: Date;
+  emailVerificationToken?: string;
+  emailVerificationTokenExpires?: Date;
 }
 
 export interface IUser extends Document, IUserData {
@@ -56,7 +58,9 @@ const UserSchema = new Schema<IUser>(
       default: EMAIL_PROVIDERS.Email,
     },
     isEmailVerified: { type: Boolean, default: false },
-    isPhoneVerified: { type: Boolean, default: false }
+    isPhoneVerified: { type: Boolean, default: false },
+    emailVerificationToken: { type: String },
+    emailVerificationTokenExpires: { type: Date },
   },
   { 
     timestamps: true,
