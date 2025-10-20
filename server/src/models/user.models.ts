@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 
 import {ROLES, EMAIL_PROVIDERS} from '../constants/index.js';
 
-export interface IUser extends Document {
+export interface IUserData {
   email: string;
   phoneNumber?: string;
   firstName?: string;
@@ -16,7 +16,9 @@ export interface IUser extends Document {
   isPhoneVerified: boolean;
   createdAt: Date;
   updatedAt: Date;
+}
 
+export interface IUser extends Document, IUserData {
   // Method to compare passwords
   comparePassword: (candidatePassword: string) => Promise<boolean>;
 }
@@ -26,11 +28,11 @@ const UserSchema = new Schema<IUser>(
     email: {
       type: String,
       required: function(this: IUser) {
-        return this.emailProvider === EMAIL_PROVIDERS.Email;
+        return this.emailProvider === EMAIL_PROVIDERS.Email; // Email is required only for 'Email' provider
       },
       trim: true,
       unique: true,
-      sparse: true,
+      sparse: true, // Allow multiple docs with null email, useful for social logins
     },
     phoneNumber: { type: String },
     firstName: { type: String },
@@ -43,7 +45,11 @@ const UserSchema = new Schema<IUser>(
       minlength: 6,
       select: false, // Exclude password field by default
     },
-    role: { type: String, enum: Object.values(ROLES), default: ROLES.User },
+    role: { 
+      type: String, 
+      enum: Object.values(ROLES), 
+      default: ROLES.User 
+    },
     emailProvider: {
       type: String,
       enum: Object.values(EMAIL_PROVIDERS), 
@@ -54,6 +60,7 @@ const UserSchema = new Schema<IUser>(
   },
   { 
     timestamps: true,
+    // Hook to modify JSON output
     toJSON: {
       transform(doc, ret){
         const retObj = ret as Record<string, any>;
