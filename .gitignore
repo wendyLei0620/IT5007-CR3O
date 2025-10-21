@@ -46,9 +46,8 @@ node_modules/.vite
 # TypeScript incremental build info
 *.tsbuildinfo
 
-# Test coverage
-coverage
-coverage/
+# Test
+server/src/tests
 
 # ESLint cache
 .eslintcache
