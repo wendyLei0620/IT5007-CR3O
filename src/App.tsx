@@ -7,13 +7,25 @@ import Footer from './components/Footer';
 
 function App() {
   return (
-    <div className="min-h-screen bg-black">
+    <div className="min-h-screen bg-black text-white">
       <Navigation />
-      <Hero />
-      <Services />
-      <Gallery />
-      <FAQ />
-      <Footer />
+      <main className="scroll-container">
+        <div className="snap-section">
+          <Hero />
+        </div>
+        <div className="snap-section">
+          <Services />
+        </div>
+        <div className="snap-section">
+          <Gallery />
+        </div>
+        <div className="snap-section">
+          <FAQ />
+        </div>
+        <div className="snap-section">
+          <Footer />
+        </div>
+      </main>
     </div>
   );
 }

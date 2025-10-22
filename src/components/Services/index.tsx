@@ -1,7 +1,10 @@
-import React from 'react';
 import { Upload, Printer, Truck } from 'lucide-react';
+import SplitText from '../SplitText';
 
 const Services = () => {
+  const handleAnimationComplete = () => {
+    console.log('Title animation completed!');
+  };
   const services = [
     {
       icon: <Upload size={48} />,
@@ -24,20 +27,32 @@ const Services = () => {
   ];
 
   return (
-    <section className="py-20 bg-gray-900 text-white">
-      <div className="max-w-7xl mx-auto px-6">
+    <section className="h-screen bg-black text-white flex items-center">
+      <div className="max-w-7xl mx-auto px-6 w-full">
         <div className="text-center mb-16">
-          <h2 className="text-4xl font-bold mb-4">
-            <span className="bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
-              Services We Provide
-            </span>
-          </h2>
-          <p className="text-gray-400 text-lg max-w-2xl mx-auto">
+          <div className="mb-4">
+            <SplitText
+              text="How it Works"
+              className="text-5xl font-bold text-white"
+              delay={200}
+              duration={0.8}
+              ease="power3.out"
+              splitType="chars"
+              from={{ opacity: 0, y: 40, fontFamily: "'Space Grotesk', sans-serif" }}
+              to={{ opacity: 1, y: 0, fontFamily: "'Space Grotesk', sans-serif" }}
+              threshold={0.1}
+              rootMargin="-100px"
+              tag="h2"
+              textAlign="center"
+              onLetterAnimationComplete={handleAnimationComplete}
+            />
+          </div>
+          <p className="text-gray-400 text-lg max-w-2xl mx-auto font-light" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
             End-to-end 3D printing solutions with cutting-edge technology and expert craftsmanship
           </p>
         </div>
         
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="grid lg:grid-cols-3 gap-8 mt-8">
           {services.map((service, index) => (
             <div
               key={index}
@@ -46,15 +61,15 @@ const Services = () => {
               <div className="mb-6 text-cyan-400 group-hover:text-cyan-300 transition-colors duration-300">
                 {service.icon}
               </div>
-              <h3 className="text-2xl font-bold mb-4 text-white group-hover:text-cyan-400 transition-colors duration-300">
+              <h3 className="text-2xl font-bold mb-4 text-white group-hover:text-cyan-400 transition-colors duration-300" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
                 {service.title}
               </h3>
-              <p className="text-gray-400 mb-6 leading-relaxed">
+              <p className="text-gray-300 mb-6 font-light" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
                 {service.description}
               </p>
               <ul className="space-y-2">
                 {service.features.map((feature, featureIndex) => (
-                  <li key={featureIndex} className="flex items-center text-gray-300">
+                  <li key={featureIndex} className="flex items-center text-gray-300 font-light" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
                     <div className="w-2 h-2 bg-cyan-400 rounded-full mr-3"></div>
                     {feature}
                   </li>

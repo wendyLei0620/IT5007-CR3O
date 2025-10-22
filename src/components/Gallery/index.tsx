@@ -1,4 +1,3 @@
-import React from 'react';
 
 const Gallery = () => {
   const galleryItems = [
@@ -11,20 +10,20 @@ const Gallery = () => {
   ];
 
   return (
-    <section className="py-20 bg-black text-white">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl font-bold mb-4">
-            <span className="bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
+    <section className="h-screen bg-black text-white flex items-center">
+      <div className="max-w-7xl mx-auto px-6 w-full">
+        <div className="text-center mb-12">
+          <h2 className="text-4xl font-bold mb-4" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+            <span className="text-white">
               Our Gallery
             </span>
           </h2>
-          <p className="text-gray-400 text-lg">
+          <p className="text-gray-400 text-lg font-light" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
             Discover the precision and quality of our 3D printing services
           </p>
         </div>
         
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {galleryItems.map((item, index) => (
             <div
               key={index}
@@ -35,8 +34,8 @@ const Gallery = () => {
               </div>
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                 <div className="absolute bottom-0 left-0 right-0 p-6">
-                  <h3 className="text-xl font-bold text-white mb-2">{item.title}</h3>
-                  <span className="px-3 py-1 bg-cyan-500/20 text-cyan-400 text-sm rounded-full border border-cyan-400/30">
+                  <h3 className="text-xl font-bold text-white mb-2" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>{item.title}</h3>
+                  <span className="px-3 py-1 bg-cyan-500/20 text-cyan-400 text-sm rounded-full border border-cyan-400/30" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
                     {item.category}
                   </span>
                 </div>
