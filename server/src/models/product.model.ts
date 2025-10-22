@@ -1,6 +1,7 @@
 import { Schema, model, Types } from 'mongoose';
 
 const ProductSchema = new Schema({
+  serialNumber: { type: String, required: true, unique: true }, // serial number of product
   name: { type: String, required: true, trim: true }, // name of product
   description: { type: String, required: true },      // description of product
   price: { type: Number, required: true, min: 0 },    // price of product

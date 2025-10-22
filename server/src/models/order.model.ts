@@ -1,0 +1,23 @@
+import { Schema, model, Types } from 'mongoose';
+
+const OrderSchema = new Schema({
+  orderNumber: { type: String, required: true, unique: true }, // order number
+  user: { type: Types.ObjectId, ref: 'User', required: true }, // ordered user
+  products: [
+    {
+      product: { type: Types.ObjectId, ref: 'Product', required: true }, // product in order
+      quantity: { type: Number, required: true, min: 1 }                 // quantity of product
+    }
+  ],
+  totalPrice: { type: Number, required: true, min: 0 }, // total price of order
+  status: { 
+    type: String, 
+    enum: ['pending', 'paid', 'printing', 'shipped', 'completed', 'cancelled'], 
+    default: 'pending' 
+  }, // status of order
+  address: { type: Types.ObjectId, ref: 'Address', required: true },            // address of order
+  createdAt: { type: Date, default: Date.now },         // creation time
+  updatedAt: { type: Date, default: Date.now }          // update time
+});
+
+export default model('Order', OrderSchema);
