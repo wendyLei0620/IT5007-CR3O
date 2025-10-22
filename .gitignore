@@ -1,5 +1,3 @@
-server/test.http
-
 # Logs
 logs
 *.log
@@ -48,6 +46,7 @@ node_modules/.vite
 
 # Test
 server/src/tests
+server/test.http
 
 # ESLint cache
 .eslintcache
