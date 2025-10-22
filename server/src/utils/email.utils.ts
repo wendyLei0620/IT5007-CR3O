@@ -1,7 +1,7 @@
 import nodemailer from 'nodemailer';
 import { config } from 'dotenv';
 
-config();
+config(); // Why load .env variables here?
 
 const transporter = nodemailer.createTransport({
     host: process.env.EMAIL_HOST,

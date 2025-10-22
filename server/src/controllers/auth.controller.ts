@@ -2,9 +2,9 @@ import type { Request, Response } from 'express';
 import { UserService } from '../services/user.service.js';
 import { ok } from 'assert';
 
-/**
- * 
- */
+// ------------------------------------------------------------
+// 1. Verify Email
+// ------------------------------------------------------------
 
 export async function verifyEmail(req: Request, res: Response) {
     try {
@@ -40,6 +40,10 @@ export async function verifyEmail(req: Request, res: Response) {
         });
     }
 }
+
+// ------------------------------------------------------------
+// 2. Resend Verification Email
+// ------------------------------------------------------------
 
 export async function resendVerificationEmail(req: Request, res: Response) {
     try {
