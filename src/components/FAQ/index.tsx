@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import StarBorder from '../StarBorder';
 
 type FAQItem = {
   question: string;
@@ -65,55 +66,54 @@ const FAQ: React.FC = () => {
   };
 
   return (
-    <section className="h-screen bg-black text-white">
-      <div className="h-full flex flex-col items-center justify-center">
-        <div className="max-w-4xl mx-auto px-6 w-full" ref={faqRef}>
-          <div className="text-center mb-8">
-            <h2
-              className="text-4xl font-bold mb-4"
-              style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-            >
-              <span className="text-white">Frequently Asked Questions</span>
-            </h2>
-            <p
-              className="text-gray-400 text-lg font-light"
-              style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-            >
-              Get answers to the most common questions about our 3D printing
-              services
-            </p>
-          </div>
+    <section className="py-16 bg-black text-white">
+      <div className="max-w-4xl mx-auto px-6" ref={faqRef}>
+        <div className="text-center mb-8">
+          <h2
+            className="text-4xl font-bold mb-4"
+            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+          >
+            <span className="text-white">Frequently Asked Questions</span>
+          </h2>
+          <p
+            className="text-gray-400 text-lg font-light"
+            style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+          >
+            Get answers to the most common questions about our 3D printing
+            services
+          </p>
+        </div>
 
-          <div className="space-y-6">
-            {faqs.map((faq, index) => {
-              const open = openIndex === index;
-              return (
-                <article
-                  key={index}
-                  className="relative bg-gray-900/60 border border-gray-700 rounded-lg overflow-visible"
+        <div className="space-y-6">
+          {faqs.map((faq, index) => {
+            const open = openIndex === index;
+            return (
+              <div key={index} className="relative">
+                <StarBorder
+                  as="article"
+                  className="w-full rounded-lg"
+                  color="cyan"
+                  speed="9s"
                 >
-                  <div className="p-0">
-                    <button
-                      className="w-full text-left p-6 relative group focus:outline-none"
-                      onClick={() => setOpenIndex(open ? null : index)}
-                      aria-expanded={open}
-                      aria-controls={`faq-content-${index}`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <h3
-                          className="text-lg font-semibold text-white group-hover:text-gray-200"
-                          style={{
-                            fontFamily: "'Space Grotesk', sans-serif",
-                          }}
-                        >
-                          {faq.question}
-                        </h3>
+                  <div className="w-full h-full">
+                    <div className="p-0">
+                      <button
+                        className="w-full text-left p-6 relative group focus:outline-none"
+                        onClick={() => setOpenIndex(open ? null : index)}
+                        aria-expanded={open}
+                        aria-controls={`faq-content-${index}`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <h3
+                            className="text-lg font-semibold text-white group-hover:text-gray-200"
+                            style={{
+                              fontFamily: "'Space Grotesk', sans-serif",
+                            }}
+                          >
+                            {faq.question}
+                          </h3>
 
-                        {/* 右侧三角：现在完全位于卡片内部（button 内），不在外面。
-                            当卡片展开时我们不渲染它（即瞬间消失，不使用淡出）。
-                            当卡片收起时才渲染它（立即可见）。
-                        */}
-                        <div
+                          <div
                             className={`transition-transform duration-300 ${
                               open ? "rotate-180" : ""
                             }`}
@@ -137,43 +137,43 @@ const FAQ: React.FC = () => {
                               />
                             </svg>
                           </div>
-                      </div>
-                    </button>
+                        </div>
+                      </button>
 
-                    {/* 使用 scrollHeight 做高度过渡，展开时推动下方内容 */}
-                    <div
-                      id={`faq-content-${index}`}
-                      ref={(el: HTMLDivElement | null) => {
-                        contentRefs.current[index] = el;
-                      }}
-                      className="overflow-hidden"
-                      style={{
-                        height: open ? getHeight(index) : "0px",
-                        transition: "height 300ms ease",
-                      }}
-                    >
                       <div
-                        className="px-6 pb-6"
+                        id={`faq-content-${index}`}
+                        ref={(el: HTMLDivElement | null) => {
+                          contentRefs.current[index] = el;
+                        }}
+                        className="overflow-hidden"
                         style={{
-                          opacity: open ? 1 : 0,
-                          transition: "opacity 200ms ease 50ms",
+                          height: open ? getHeight(index) : "0px",
+                          transition: "height 300ms ease",
                         }}
                       >
-                        <p
-                          className="text-gray-300 leading-relaxed font-light"
+                        <div
+                          className="px-6 pb-6"
                           style={{
-                            fontFamily: "'Space Grotesk', sans-serif",
+                            opacity: open ? 1 : 0,
+                            transition: "opacity 200ms ease 50ms",
                           }}
                         >
-                          {faq.answer}
-                        </p>
+                          <p
+                            className="text-gray-300 leading-relaxed font-light"
+                            style={{
+                              fontFamily: "'Space Grotesk', sans-serif",
+                            }}
+                          >
+                            {faq.answer}
+                          </p>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </article>
-              );
-            })}
-          </div>
+                </StarBorder>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

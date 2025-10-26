@@ -26,34 +26,24 @@
 }
 
 /* Smooth Scroll Container */
-.scroll-container {
-  height: 100vh;
-  overflow-y: scroll;
-  scroll-snap-type: y proximity;
+body {
   scroll-behavior: smooth;
 }
 
-/* Snap Sections */
-.snap-section {
-  scroll-snap-align: start;
-  height: 100vh;
-  width: 100%;
-}
-
 /* Hide Scrollbar but Allow Scrolling */
-.scroll-container {
+body {
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* IE and Edge */
 }
 
-.scroll-container::-webkit-scrollbar {
+body::-webkit-scrollbar {
   display: none; /* Chrome, Safari, Opera */
 }
 
 
 @layer base {
   :root {
-    /*  GooeyNav 颜色 (已合并) */
+ 
     --color-1: #ffffff;
     --color-2: #620d71;
     --color-3: #15bdc6;
@@ -126,12 +116,14 @@
   
   html {
     scroll-behavior: smooth;
+    overflow-x: hidden;
   }
   
   body {
     @apply bg-background text-foreground; /* 这是 shadcn 的正确方式 */
     min-width: 320px;
     min-height: 100vh;
+    overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -151,5 +143,12 @@
 @layer components {
   .gradient-text {
     @apply bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent;
+  }
+  
+  /* Hero 区域使用 CSS 变量来锁定初始视口高度 */
+  .hero-section {
+    height: var(--hero-height, 100vh);
+    min-height: 100vh;
+    position: relative;
   }
 }

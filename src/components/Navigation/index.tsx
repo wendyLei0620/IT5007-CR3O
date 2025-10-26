@@ -13,7 +13,7 @@ const Navigation = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <nav className="fixed top-0 w-full z-50 bg-black">
+    <nav className="fixed top-0 left-0 right-0 w-full z-50 bg-black/95 backdrop-blur-sm">
       <div className="max-w-[1920px] mx-auto px-8 lg:px-16">
         {/* Desktop Navigation Bar */}
         <div className="h-16 grid grid-cols-3 items-center">
