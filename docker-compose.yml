@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  mongo:
+    image: mongo:latest
+    container_name: course-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - course_project_mongo:/data/db
+    restart: unless-stopped
+    # If image needs to initialize a user/password, add environment here, for example:
+    # environment:
+    #   MONGO_INITDB_ROOT_USERNAME: root
+    #   MONGO_INITDB_ROOT_PASSWORD: example
+
+volumes:
+  course_project_mongo:

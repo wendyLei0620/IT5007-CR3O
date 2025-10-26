@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from "react";
-import StarBorder from '../StarBorder';
 
 type FAQItem = {
   question: string;
@@ -89,88 +88,81 @@ const FAQ: React.FC = () => {
             const open = openIndex === index;
             return (
               <div key={index} className="relative">
-                <StarBorder
-                  as="article"
-                  className="w-full rounded-lg"
-                  color="cyan"
-                  speed="9s"
-                >
-                  <div className="w-full h-full">
-                    <div className="p-0">
-                      <button
-                        className="w-full text-left p-6 relative group focus:outline-none"
-                        onClick={() => setOpenIndex(open ? null : index)}
-                        aria-expanded={open}
-                        aria-controls={`faq-content-${index}`}
-                      >
-                        <div className="flex items-center justify-between">
-                          <h3
-                            className="text-lg font-semibold text-white group-hover:text-gray-200"
-                            style={{
-                              fontFamily: "'Space Grotesk', sans-serif",
-                            }}
-                          >
-                            {faq.question}
-                          </h3>
-
-                          <div
-                            className={`transition-transform duration-300 ${
-                              open ? "rotate-180" : ""
-                            }`}
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="20"
-                              height="20"
-                              viewBox="0 0 24 24"
-                              role="img"
-                              aria-label="Toggle"
-                              className="text-white"
-                            >
-                              <path
-                                d="M6 9 L12 15 L18 9"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              />
-                            </svg>
-                          </div>
-                        </div>
-                      </button>
-
-                      <div
-                        id={`faq-content-${index}`}
-                        ref={(el: HTMLDivElement | null) => {
-                          contentRefs.current[index] = el;
-                        }}
-                        className="overflow-hidden"
-                        style={{
-                          height: open ? getHeight(index) : "0px",
-                          transition: "height 300ms ease",
-                        }}
-                      >
-                        <div
-                          className="px-6 pb-6"
+                <div className="w-full h-full">
+                  <div className="p-0">
+                    <button
+                      className="w-full text-left p-6 relative group focus:outline-none"
+                      onClick={() => setOpenIndex(open ? null : index)}
+                      aria-expanded={open}
+                      aria-controls={`faq-content-${index}`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <h3
+                          className="text-lg font-semibold text-white group-hover:text-gray-200"
                           style={{
-                            opacity: open ? 1 : 0,
-                            transition: "opacity 200ms ease 50ms",
+                            fontFamily: "'Space Grotesk', sans-serif",
                           }}
                         >
-                          <p
-                            className="text-gray-300 leading-relaxed font-light"
-                            style={{
-                              fontFamily: "'Space Grotesk', sans-serif",
-                            }}
+                          {faq.question}
+                        </h3>
+
+                        <div
+                          className={`transition-transform duration-300 ${
+                            open ? "rotate-180" : ""
+                          }`}
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            role="img"
+                            aria-label="Toggle"
+                            className="text-white"
                           >
-                            {faq.answer}
-                          </p>
+                            <path
+                              d="M6 9 L12 15 L18 9"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
                         </div>
+                      </div>
+                    </button>
+
+                    <div
+                      id={`faq-content-${index}`}
+                      ref={(el: HTMLDivElement | null) => {
+                        contentRefs.current[index] = el;
+                      }}
+                      className="overflow-hidden"
+                      style={{
+                        height: open ? getHeight(index) : "0px",
+                        transition: "height 300ms ease",
+                      }}
+                    >
+                      <div
+                        className="px-6 pb-6"
+                        style={{
+                          opacity: open ? 1 : 0,
+                          transition: "opacity 200ms ease 50ms",
+                        }}
+                      >
+                        <p
+                          className="text-gray-300 leading-relaxed font-light"
+                          style={{
+                            fontFamily: "'Space Grotesk', sans-serif",
+                          }}
+                        >
+                          {faq.answer}
+                        </p>
                       </div>
                     </div>
                   </div>
-                </StarBorder>
+                </div>
               </div>
             );
           })}
