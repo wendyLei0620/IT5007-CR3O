@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Menu, ShoppingCart, X } from 'lucide-react';
 
 const navItems = [
@@ -39,12 +40,12 @@ const Navigation = () => {
 
           {/* Right: Menu, Cart & Sign In */}
           <div className="flex items-center justify-end space-x-6 pr-0 lg:pr-8">
-            <a 
-              href="#signin"
+            <Link 
+              to="/signin"
               className="hidden md:block px-6 py-2 bg-gray-800 text-white font-zen-dots text-sm uppercase rounded-full hover:bg-gray-700 transition-colors"
             >
               Sign In
-            </a>
+            </Link>
 
             <button 
               className="text-gray-300 hover:text-cyan-400 transition-colors"
@@ -85,13 +86,13 @@ const Navigation = () => {
               </a>
             ))}
             {/* Sign In button in mobile menu */}
-            <a
-              href="#signin"
+            <Link
+              to="/signin"
               className="block py-2 px-6 bg-gray-800 text-white font-zen-dots text-sm uppercase rounded-full hover:bg-gray-700 transition-colors text-center mt-4"
               onClick={() => setMobileMenuOpen(false)}
             >
               Sign In
-            </a>
+            </Link>
           </div>
         </div>
       </div>
