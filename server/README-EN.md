@@ -1,285 +1,137 @@
-# Server - Course Project Backend
+# 服务端 - 课程项目后端
 
-RESTful API server built with Node.js + Express + TypeScript + Mongoose.
+基于 Node.js + Express + TypeScript + Mongoose 的 RESTful API 服务。
 
-## Tech Stack
+## 技术栈
 
-- **Runtime**: Node.js 18+
-- **Framework**: Express
-- **Language**: TypeScript (ESM)
-- **Database**: MongoDB
-- **ORM**: Mongoose
-- **Dev Tools**: tsx, nodemon
+- 运行时：Node.js 18+
+- 框架：Express
+- 语言：TypeScript（ESM）
+- 数据库：MongoDB
+- 缓存：Redis
+- 开发工具：tsx、nodemon
 
-## Project Structure
+## 项目结构（简要）
 
 ```
 server/
 ├── src/
-│   ├── index.ts              # Application entry point
-│   ├── app.ts                # Express app configuration
+│   ├── index.ts
+│   ├── app.ts
 │   ├── config/
-│   │   └── db.ts             # MongoDB connection
-│   ├── models/
-│   │   └── user.model.ts     # Mongoose data models
 │   ├── controllers/
-│   │   └── user.controller.ts # Business logic
-│   └── routes/
-│       └── index.ts          # Route definitions
-├── dist/                     # Build output (production)
-├── .env                      # Environment variables (not committed)
-├── .env.example              # Environment variables template
+│   ├── routes/
+│   └── services/
+├── dist/
+├── .env
+├── .env.example
 ├── package.json
 └── tsconfig.json
 ```
 
-## Quick Start
+## 快速开始
 
-### 1. Install Dependencies
-
+### 1. 安装依赖
 ```bash
 cd server
 npm install
 ```
 
-### 2. Configure Environment Variables
-
-Copy `.env.example` and modify for your configuration:
-
-```bash
-cp .env.example .env
-```
-
-`.env` example:
+### 2. 配置环境变量
+复制 `.env.example` 为 `.env` 并编辑。重要变量示例：
 ```env
 PORT=4000
 MONGO_URI=mongodb://127.0.0.1:27017/course_project_db
+# 使用 Docker Compose 时请使用服务名 'redis'
+REDIS_URL=redis://redis:6379
 ```
+- 如果在本机运行 Redis（brew / docker），可以使用 `redis://127.0.0.1:6379`。
 
-### 3. Start MongoDB (Docker)
+### 3. 启动所需服务（MongoDB、Redis）
+建议从项目根目录使用 Docker Compose 启动：
 
 ```bash
-# In project root
+# 使用 docker-compose.yml 启动 mongo + redis
 docker compose up -d
-
-# Or start container individually
-docker run -d --name course-mongo -p 27017:27017 -v course_project_mongo:/data/db my-mongo
 ```
 
-### 4. Start Development Server
+注意：
+- 如果宿主机已在 6379 端口运行 Redis，请停止该服务或在 docker-compose 中调整/移除 ports 映射（可让 Redis 仅在容器网络内通过服务名访问）。
+- 在 macOS 本地运行 Redis：
+  - 使用 Homebrew：`brew install redis` 然后 `brew services start redis`
+  - 或者使用 Docker：`docker run -d --name course-redis -p 6379:6379 redis:6-alpine`
 
+### 4. 启动开发服务器
 ```bash
 npm run dev
 ```
+服务器将在 `http://localhost:4000` 运行。
 
-Server will run at `http://localhost:4000`
-
-### 5. Build & Production Run
-
+### 5. 构建与生产运行
 ```bash
-# Compile TypeScript
 npm run build
-
-# Run compiled code
 npm start
 ```
 
-## API Documentation
+## Docker Compose 说明
+- `docker-compose.yml` 包含 `mongo` 与 `redis` 服务及对应卷配置。
+- 若遇到 `Bind for 0.0.0.0:6379 failed: port is already allocated` 错误，请停止占用 6379 的本地进程，或在 `docker-compose.yml` 中移除 redis 的 `ports` 映射，并在 `.env` 中使用 `REDIS_URL=redis://redis:6379`（容器网络内访问）。
 
-### Base Information
+## 缓存与限流
+- 服务端使用 Redis（或内存回退）缓存从 Sketchfab 获取的结果（默认 TTL 约 2 分钟），以减少触发 Sketchfab 的速率限制。
+- 对来自 Sketchfab 的 429 / 5xx 响应实现了带指数退避的重试机制。
+- 前端可通过 `refresh` 查询参数强制绕过短期缓存（慎用）。
 
-- **Base URL**: `http://localhost:4000`
-- **Content-Type**: `application/json`
+## 开发指南
 
-### Endpoints
+### 文件说明
+- `src/index.ts` - 应用入口
+- `src/app.ts` - Express 应用配置、中间件与路由挂载
+- `src/config/db.ts` - MongoDB 连接逻辑
+- `src/services/` - 外部 API 集成与缓存逻辑
+- `src/controllers/` - 业务处理
+- `src/routes/` - 路由定义
 
-#### Health Check
-```http
-GET /health
-```
+### ES Modules
+- 项目使用 ES Modules：确保 package.json 中设置了 `"type": "module"`，运行时导入请使用 `.js` 扩展（已编译代码）。
 
-Response:
+## 故障排查
+
+### 常见问题
+- 端口已被占用（例如 Redis 6379 或服务器端口）：
+  - 查找进程：`lsof -i :6379` 或 `lsof -i :4000`
+  - 停止服务：`brew services stop redis` 或按 PID 杀进程
+
+- Docker 端口分配错误：
+  - 停止占用端口的本地服务，或在 docker-compose 中移除 `ports` 映射，让容器仅在 Docker 网络内监听。
+
+- Sketchfab API 错误 / 空响应：
+  - 服务端会记录原始响应。若频繁被限流，考虑增加缓存 TTL 或减少请求频率。
+
+## 环境变量
+
+| 变量名       | 说明                          | 默认值 / 示例                                 |
+|--------------|-------------------------------|-----------------------------------------------|
+| `PORT`       | 服务监听端口                  | `4000`                                        |
+| `MONGO_URI`  | MongoDB 连接字符串            | `mongodb://127.0.0.1:27017/course_project_db` |
+| `REDIS_URL`  | Redis 连接 URL                | `redis://redis:6379`（在 docker-compose 中）  |
+
+## 可用脚本
 ```json
-{ "ok": true }
-```
-
-#### API Root
-```http
-GET /api/
-```
-
-Response:
-```json
-{ "ok": true, "msg": "API root" }
-```
-
-#### Get All Users
-```http
-GET /api/users
-```
-
-Response:
-```json
-[
-  {
-    "_id": "67f375...",
-    "name": "Wendy",
-    "email": "wendy@example.com",
-    "createdAt": "2025-10-18T...",
-    "updatedAt": "2025-10-18T..."
-  }
-]
-```
-
-#### Create User
-```http
-POST /api/users
-Content-Type: application/json
-
 {
-  "name": "Wendy",
-  "email": "wendy@example.com"
+  "dev": "tsx watch src/index.ts",
+  "build": "npm run clean && tsc",
+  "start": "node dist/index.js",
+  "clean": "rimraf dist"
 }
 ```
 
-Success Response (201):
-```json
-{
-  "_id": "67f375...",
-  "name": "Wendy",
-  "email": "wendy@example.com",
-  "createdAt": "2025-10-18T...",
-  "updatedAt": "2025-10-18T..."
-}
-```
+## 依赖
 
-Error Response (400):
-```json
-{
-  "error": "Validation error message"
-}
-```
+### 生产依赖
+- express、mongoose、dotenv 等
 
-## Testing the API
+### 开发依赖
+- typescript、tsx、@types/*、nodemon 等
 
-### Using curl
-```bash
-# Get all users
-curl http://localhost:4000/api/users
-
-# Create user
-curl -X POST http://localhost:4000/api/users \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Test","email":"test@example.com"}'
-```
-
-### Using REST Client (VS Code Extension)
-
-Create `test.http`:
-```http
-### Get all users
-GET http://localhost:4000/api/users
-
-### Create user
-POST http://localhost:4000/api/users
-Content-Type: application/json
-
-{
-  "name": "Test User",
-  "email": "test@example.com"
-}
-```
-
-## Development Guide
-
-### Directory Structure
-
-- `src/index.ts` - Application entry point, handles server startup and database connection
-- `src/app.ts` - Express app configuration, middleware and route mounting
-- `src/config/db.ts` - MongoDB connection logic
-- `src/models/` - Mongoose data models (Schema)
-- `src/controllers/` - Business logic handlers
-- `src/routes/` - Route definitions
-
-### Adding New API Endpoints
-
-1. Create new model in `models/`
-2. Create controller in `controllers/`
-3. Register routes in `routes/`
-4. Mount routes in `app.ts` (if needed)
-
-### ESM Notes
-
-This project uses ES Modules:
-- All relative imports must include `.js` extension (e.g., `./app.js`)
-- `package.json` contains `"type": "module"`
-- Cannot use `require()` or `module.exports`
-
-## Troubleshooting
-
-### MongoDB Connection Failed
-
-```
-MongooseServerSelectionError: connect ECONNREFUSED
-```
-
-**Solution**:
-1. Confirm MongoDB container is running: `docker ps --filter name=course-mongo`
-2. Check `MONGO_URI` in `.env` is correct
-3. Start container: `docker compose up -d` or `docker start course-mongo`
-
-### TypeScript Compilation Error
-
-```
-Must use import to load ES Module
-```
-
-**Solution**:
-1. Ensure `package.json` has `"type": "module"`
-2. All relative imports use `.js` extension
-3. Clean build cache: `npm run clean && npm run build`
-
-### Port Already in Use
-
-```
-Error: listen EADDRINUSE: address already in use :::4000
-```
-
-**Solution**:
-1. Change `PORT` in `.env`
-2. Or kill the process using the port:
-   ```bash
-   lsof -ti:4000 | xargs kill -9
-   ```
-
-## Available Scripts
-
-```json
-{
-  "dev": "tsx watch src/index.ts",       // Development mode (hot reload)
-  "build": "npm run clean && tsc",        // Compile TypeScript
-  "start": "node dist/index.js",          // Run compiled code
-  "clean": "rimraf dist"                  // Clean build output
-}
-```
-
-## Dependencies
-
-### Production Dependencies
-- `express` - Web framework
-- `mongoose` - MongoDB ODM
-- `dotenv` - Environment variable management
-
-### Development Dependencies
-- `typescript` - TypeScript compiler
-- `tsx` - TypeScript runtime (development)
-- `@types/*` - TypeScript type definitions
-
-## Environment Variables
-
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `PORT` | Server port | `4000` |
-| `MONGO_URI` | MongoDB connection string | `mongodb://127.0.0.1:27017/course_project_db` |
-
-## License
+## 许可证

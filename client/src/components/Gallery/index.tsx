@@ -1,14 +1,31 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import ModelCard from '../ModelCard';
 
 const Gallery = () => {
-  const galleryItems = [
-    { title: "Automotive Parts", category: "Industrial", image: "🔧" },
-    { title: "Architectural Models", category: "Professional", image: "🏗️" },
-    { title: "Art Sculptures", category: "Creative", image: "🎨" },
-    { title: "Medical Devices", category: "Healthcare", image: "⚕️" },
-    { title: "Drone Components", category: "Aerospace", image: "🚁" },
-    { title: "Custom Jewelry", category: "Fashion", image: "💎" }
-  ];
+  const [models, setModels] = useState<any[]>([]);
+  const [active, setActive] = useState<any | null>(null);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        // 使用绝对地址便于排查跨域/代理问题（开发时用 http://localhost:4000）
+        const resp = await fetch('/api/models?count=12');
+        const body = await resp.json();
+        console.log('GET /api/models status:', resp.status, resp.statusText);
+        console.log('GET /api/models body:', body);
+
+        // 兼容多种后端返回结构
+        const items = body?.models ?? body?.data ?? body ?? [];
+        if (Array.isArray(items)) {
+          setModels(items);
+        } else {
+          console.warn('Unexpected models payload shape, items:', items);
+        }
+      } catch (err) {
+        console.error('load models failed', err);
+      }
+    })();
+  }, []);
 
   return (
     <section className="py-20 bg-black text-white">
@@ -23,28 +40,38 @@ const Gallery = () => {
             Discover the precision and quality of our 3D printing services
           </p>
         </div>
-        
+
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {galleryItems.map((item, index) => (
-            <div
-              key={index}
-              className="group relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 hover:border-cyan-400/50 transition-all duration-300 transform hover:scale-105"
-            >
-              <div className="aspect-square flex items-center justify-center text-6xl">
-                {item.image}
+          {models.length > 0
+            ? models.map((m, i) => <ModelCard key={m.uid ?? i} model={m} onOpen={setActive} />)
+            : (
+              <div className="col-span-full text-center text-gray-400">
+                No models available
               </div>
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                <div className="absolute bottom-0 left-0 right-0 p-6">
-                  <h3 className="text-xl font-bold text-white mb-2">{item.title}</h3>
-                  <span className="px-3 py-1 bg-cyan-500/20 text-cyan-400 text-sm rounded-full border border-cyan-400/30">
-                    {item.category}
-                  </span>
-                </div>
-              </div>
-            </div>
-          ))}
+            )}
         </div>
       </div>
+
+      {active && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70" onClick={() => setActive(null)}>
+          <div className="w-[90vw] max-w-5xl bg-black p-4" onClick={(e) => e.stopPropagation()}>
+            <div className="flex justify-between items-center mb-2">
+              <h3 className="text-white font-semibold">{active.name}</h3>
+              <button className="text-white" onClick={() => setActive(null)}>Close</button>
+            </div>
+            <div className="aspect-video">
+              <iframe
+                title={active.name}
+                src={active.embedUrl}
+                frameBorder="0"
+                allow="autoplay; fullscreen; vr"
+                className="w-full h-full"
+                loading="lazy"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 };

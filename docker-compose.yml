@@ -13,6 +13,14 @@ services:
     # environment:
     #   MONGO_INITDB_ROOT_USERNAME: root
     #   MONGO_INITDB_ROOT_PASSWORD: example
+  
+  redis:
+    image: redis:latest
+    container_name: course-redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
 
 volumes:
   course_project_mongo:
+  course_project_redis:
