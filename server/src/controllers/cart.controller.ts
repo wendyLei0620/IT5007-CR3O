@@ -1,12 +1,19 @@
 import type { Request, Response } from 'express';
 import { addToCart, getCart, removeFromCart, clearCart } from '../services/cart.service.js';
 
-// 添加商品到购物车
+/**
+ * Controller to add merchandise to cart
+ * @param req - Express request object
+ * @param res - Express response object
+ * @returns 
+ */
 export async function addToCartController(req: Request, res: Response) {
-  const userId = req.body.userId; // 根据你的鉴权逻辑调整
+  const userId = req.user?.id; // get userId from JWT
   const { productId, quantity } = req.body;
   if (!userId || !productId) {
-    return res.status(400).json({ ok: false, error: 'Missing userId or productId' });
+    return res.status(400).json({
+       ok: false, error: 'Missing userId or productId' 
+      });
   }
   try {
     const cart = await addToCart(userId, productId, quantity || 1);
@@ -16,9 +23,14 @@ export async function addToCartController(req: Request, res: Response) {
   }
 }
 
-// 获取购物车
+/**
+ * Controller to get user's cart
+ * @param req - Express request object
+ * @param res - Express response object
+ * @returns 
+ */
 export async function getCartController(req: Request, res: Response) {
-  const userId = req.body.userId;
+  const userId = req.user?.id; // get userId from JWT
   if (!userId) {
     return res.status(400).json({ ok: false, error: 'Missing userId' });
   }
@@ -30,9 +42,14 @@ export async function getCartController(req: Request, res: Response) {
   }
 }
 
-// 移除购物车中的商品
+/**
+ * Controller to remove merchandise from cart
+ * @param req - Express request object
+ * @param res - Express response object
+ * @returns 
+ */
 export async function removeFromCartController(req: Request, res: Response) {
-  const userId = req.body.userId;
+  const userId = req.user?.id;  // get userId from JWT
   const { productId } = req.body;
   if (!userId || !productId) {
     return res.status(400).json({ ok: false, error: 'Missing userId or productId' });
@@ -45,9 +62,14 @@ export async function removeFromCartController(req: Request, res: Response) {
   }
 }
 
-// 清空购物车
+/**
+ * Controller to clear user's cart
+ * @param req - Express request object
+ * @param res - Express response object
+ * @returns 
+ */
 export async function clearCartController(req: Request, res: Response) {
-  const userId = req.body.userId;
+  const userId = req.user?.id; // get userId from JWT
   if (!userId) {
     return res.status(400).json({ ok: false, error: 'Missing userId' });
   }
