@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   mongo:
     image: mongo:latest
@@ -19,7 +17,48 @@ services:
     container_name: course-redis
     ports:
       - "6379:6379"
+    volumes:
+      - course_project_redis:/data
     restart: unless-stopped
+  
+  api:
+    build: ./server
+    ports:
+      - "4000:4000"
+    depends_on:
+      - mongo
+      - redis
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/course_db
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    volumes:
+      - ./server/uploads:/usr/src/app/uploads
+    restart: unless-stopped
+  
+  worker:
+    build: ./server
+    command: npm run start:worker
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/course_project_db
+      - REDIS_URL=redis://redis:6379
+    volumes:
+      - ./server/uploads:/usr/src/app/uploads
+    depends_on:
+      - mongo
+      - redis
+  
+  queue-events:
+    build: ./server
+    command: npm run start:queue-events
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/course_project_db
+      - REDIS_URL=redis://redis:6379
+    volumes:
+      - ./server/uploads:/usr/src/app/uploads
+    depends_on:
+      - mongo
+      - redis
 
 volumes:
   course_project_mongo:
