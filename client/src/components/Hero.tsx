@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import LiquidEther from '../LiquidEther';
+import LiquidEther from './LiquidEther';
 
 const Hero: React.FC = () => {
   useEffect(() => {
