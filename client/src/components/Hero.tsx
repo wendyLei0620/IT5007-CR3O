@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import LiquidEther from './LiquidEther';
+import Model3D from './Model3D';
 
 const Hero: React.FC = () => {
   useEffect(() => {
@@ -14,32 +14,12 @@ const Hero: React.FC = () => {
   }, []);
 
   return (
-    <section className="relative w-full flex items-center justify-center overflow-hidden hero-section">
-      {/* Liquid Ether Background */}
-      <div className="absolute inset-0" style={{ zIndex: 1 }}>
-        <LiquidEther
-          colors={['#5227FF', '#FF9FFC', '#B19EEF']}
-          mouseForce={20}
-          cursorSize={100}
-          isViscous={false}
-          viscous={30}
-          iterationsViscous={32}
-          iterationsPoisson={32}
-          resolution={0.5}
-          isBounce={false}
-          autoDemo={true}
-          autoSpeed={0.5}
-          autoIntensity={2.2}
-          takeoverDuration={0.25}
-          autoResumeDelay={3000}
-          autoRampDuration={0.6}
-        />
-      </div>
-      
+    <section className="relative w-full flex items-center justify-center overflow-hidden hero-section bg-black">
       {/* Content */}
-      <div className="relative flex items-center justify-center w-full h-full" style={{ zIndex: 2 }}>
-        <div className="max-w-7xl mx-auto px-6 w-full">
-          <div className="flex flex-col justify-center space-y-6 max-w-2xl">
+      <div className="relative flex items-center justify-between w-full h-full" style={{ zIndex: 2 }}>
+        <div className="max-w-7xl mx-auto px-6 w-full flex items-center justify-between gap-12">
+          {/* 左侧文字内容 */}
+          <div className="flex flex-col justify-center space-y-6 max-w-2xl flex-1">
             <h1 
               className="text-4xl md:text-5xl lg:text-6xl font-bold text-white tracking-wide"
               style={{ 
@@ -75,6 +55,13 @@ const Hero: React.FC = () => {
               >
                 Try Samples
               </button>
+            </div>
+          </div>
+
+          {/* 右侧 3D 模型容器 */}
+          <div className="w-[800px] h-[800px] relative hidden lg:block">
+            <div className="w-full h-full rounded-xl overflow-hidden bg-black">
+              <Model3D />
             </div>
           </div>
         </div>

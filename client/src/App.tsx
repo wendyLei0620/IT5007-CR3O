@@ -10,7 +10,7 @@ import SignIn from './components/Signin';
 import LoadingPage from './components/LoadingPage';
 
 function App() {
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false); // 改为 false 暂时禁用 loading
 
   return (
     <>
