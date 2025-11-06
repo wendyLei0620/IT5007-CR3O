@@ -1,7 +1,8 @@
-import type { Request, Response } from 'express';
+import type { Request, Response, RequestHandler } from 'express';
 import multer from 'multer';
 import * as path from 'path';
-import { createPrintJob } from '../services/printjob.service.js';
+import * as PrintJobService from '../services/printjob.service.js';
+import { create } from 'domain';
 
 
 // storage to disk (uploads/prints)
@@ -30,33 +31,61 @@ const upload =  multer({
     }
 }).single('file');
 
-export const uploadHandler = (req: Request, res: Response): void => {
-    upload(req, res, async (error: any) => {
-        if (error) {
-            console.error('Upload error:', error);
-            res.status(400).json({ ok: false, error: String(error.message) });
-            return;
-        }
-        if (!req.file) {
-            res.status(400).json({ ok: false, error: 'No file uploaded' });
-            return;
-        }
+// ------------------------------------------------------------
+// 1. Upload handler
+// ------------------------------------------------------------
+export const uploadHandler: RequestHandler = async (req, res, next) => {
+    try {
+        await new Promise<void>((resolve, reject) => {
+            upload(req, res, (error: any) => {error ? reject(error) : resolve()});
+        });
+    } catch (error: any) {
+        console.error('Multer upload error:', error);
+        return res.status(400).json({ ok: false, error: String(error.message ?? error) });
+    }
 
-        try {
-            // if user is authenticated, get userId
-            const userId = (req as any).user?.id ?? null;
-            const job = await createPrintJob({
-                userId,
-                path: req.file.path,
-                originalName: req.file.originalname,
-                filename: req.file.filename,
-                mimetype: req.file.mimetype,
-                size: req.file.size
-            });
-            res.status(201).json({ ok: true, jobId: job._id, status: job.status });
-        } catch (error: unknown) {
-            console.error('Error creating print job:', error);
-            res.status(500).json({ ok: false, error: (error instanceof Error ? error.message : 'Failed to create print job') });
-        }
-    });
-}
+    if (!req.file) {
+        return res.status(400).json({ ok: false, error: 'No file uploaded' });
+    }
+
+    try {
+        const userId = (req as any).user?.id ?? null; // assuming authentication middleware sets req.user
+        const job  = await PrintJobService.createPrintJob({
+            userId,
+            path: req.file.path,
+            originalName: req.file.originalname,
+            filename: req.file.filename,
+            mimetype: req.file.mimetype,
+            size: req.file.size
+        });
+        return res.status(200).json({ ok: true, jobId: job._id, status: job.status });
+    } catch (error) {
+        console.error('Error creating print job:', error);
+        return next(error);
+    }
+};
+
+// ------------------------------------------------------------
+// 2. Get Print Job by ID
+// ------------------------------------------------------------
+export const getPrintJob: RequestHandler = async (req, res, next) => {
+    const { jobId } = req.params;
+    try {
+        const pj = await PrintJobService.getPrintJobById(jobId);
+        if (!pj) return res.status(404).json({ ok: false, error: 'PrintJob not found' });
+
+        const out = {
+            id: pj._id,
+            status: pj.status,
+            progress: pj.progress ?? null,
+            result: pj.result ?? null,
+            estimate: pj.result?.estimate ?? null,
+            gcodeUrl: pj.result?.gcodeUrl ?? null,
+            createdAt: pj.createdAt,
+            updatedAt: pj.updatedAt
+        };
+        return res.status(200).json({ ok: true, printJob: out });
+    } catch (error) {
+        return next(error);
+    }
+};

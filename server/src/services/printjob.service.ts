@@ -1,5 +1,6 @@
 import { Queue } from 'bullmq';
 import redis from '../lib/redis.js';
+import { Types } from 'mongoose';
 import { PrintJob } from '../models/printjob.models.js';
 
 // queue name
@@ -16,6 +17,11 @@ interface CreateJobParams {
     size: number;
 }
 
+/**
+ * 
+ * @param params 
+ * @returns created PrintJob document
+ */
 export async function createPrintJob(params: CreateJobParams) {
     // persis job record
     const doc = new PrintJob({
@@ -47,4 +53,17 @@ export async function createPrintJob(params: CreateJobParams) {
     await doc.save();
     
     return doc;
+}
+
+/**
+ * 
+ * @param id 
+ * @returns PrintJob document or null if not found
+ */
+export async function getPrintJobById(id: string) {
+    if (!Types.ObjectId.isValid(id)) {
+        return null;
+    }
+    const pj = await PrintJob.findById(id).lean();
+    return pj;
 }

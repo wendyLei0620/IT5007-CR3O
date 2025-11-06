@@ -10,18 +10,21 @@ async function processSlice(jb: Job) {
     console.log('Worker processing slice job', jobId, filePath);
 
     // mark slicing started
-    await PrintJob.findByIdAndUpdate(jobId, { status: 'slicing' });
+    await PrintJob.findByIdAndUpdate(jobId, { status: 'slicing', startedAt: new Date(), progress: 0 });
 
     // report progress
     await jb.updateProgress({ step: 'slicing', percent: 10});
+    await PrintJob.findByIdAndUpdate(jobId, { progress: 10 });
 
     // TODO: call actual slicer (CuraEngine, PrusaSlicer, etc.) in container
     // For now simulate work ad compute a dummy estimate
     await new Promise((r) => setTimeout(r, 2500)); // simulate slicing time
     await jb.updateProgress({ step: 'slicing', percent: 50 });
+    await PrintJob.findByIdAndUpdate(jobId, { progress: 50 });
 
     await new Promise((r) => setTimeout(r, 2500)); // simulate slicing time
     await jb.updateProgress({ step: 'slicing', percent: 90 });
+    await PrintJob.findByIdAndUpdate(jobId, { progress: 90 });
 
     // read file size as simple metric
     let gramsEstimate = 0;
@@ -40,7 +43,7 @@ async function processSlice(jb: Job) {
     gcodeUrl: null // would be set to actual G-code file URL after slicing
     };
 
-    await PrintJob.findByIdAndUpdate(jobId, { status: 'ready', result });
+    await PrintJob.findByIdAndUpdate(jobId, { status: 'ready', result, progress: 100, completedAt: new Date() });
     await jb.updateProgress({ step: 'done', percent: 100 });
 
     return result;

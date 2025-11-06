@@ -29,9 +29,8 @@ services:
       - mongo
       - redis
     environment:
-      - MONGO_URI=mongodb://mongo:27017/course_db
-      - REDIS_HOST=redis
-      - REDIS_PORT=6379
+      - MONGO_URI=mongodb://mongo:27017/course_project_db
+      - REDIS_HOST=redis://redis:6379
     volumes:
       - ./server/uploads:/usr/src/app/uploads
     restart: unless-stopped
