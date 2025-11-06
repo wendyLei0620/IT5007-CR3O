@@ -1,4 +1,4 @@
-import React from 'react';
+// import React from 'react';
 
 export default function ModelCard({ model, onOpen }: { model: any; onOpen: (m: any) => void }) {
   const thumb = model.thumbnailUrl ?? model.thumbnail_url ?? model.thumbnail ?? model.thumbnails?.[0]?.url ?? '';

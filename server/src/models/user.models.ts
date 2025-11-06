@@ -6,8 +6,7 @@ import {ROLES, EMAIL_PROVIDERS} from '../constants/index.js';
 export interface IUserData {
   email: string;
   phoneNumber?: string;
-  firstName?: string;
-  lastName?: string;
+  userName?: string;
   password?: string;
   avatar?: string;
   role: typeof ROLES[keyof typeof ROLES];
@@ -37,8 +36,7 @@ const UserSchema = new Schema<IUser>(
       sparse: true, // Allow multiple docs with null email, useful for social logins
     },
     phoneNumber: { type: String },
-    firstName: { type: String },
-    lastName: { type: String },
+    userName: { type: String },
     password: {
       type: String,
       required: function(this: IUser) {
