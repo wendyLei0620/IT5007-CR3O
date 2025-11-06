@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Menu, ShoppingCart, X } from 'lucide-react';
+import { useCart } from '../context/CartContext';
 
 const navItems = [
   { label: "Home", href: "#home" },
@@ -12,6 +13,7 @@ const navItems = [
 
 const Navigation = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { count } = useCart();
 
   return (
     <nav className="fixed top-0 left-0 right-0 w-full z-50 bg-black/95 backdrop-blur-sm">
@@ -47,12 +49,20 @@ const Navigation = () => {
               Sign In
             </Link>
 
-            <button 
-              className="text-gray-300 hover:text-cyan-400 transition-colors"
-              aria-label="Shopping cart"
-            >
-              <ShoppingCart className="w-5 h-5" />
-            </button>
+            {/* Cart button navigates to checkout */}
+            <Link to="/checkout" className="relative">
+              <button 
+                className="text-gray-300 hover:text-cyan-400 transition-colors"
+                aria-label="Shopping cart"
+              >
+                <ShoppingCart className="w-5 h-5" />
+              </button>
+              {count() > 0 && (
+                <span className="absolute -top-2 -right-2 inline-flex items-center justify-center px-2 py-1 text-xs font-bold rounded-full bg-cyan-400 text-black">
+                  {count()}
+                </span>
+              )}
+            </Link>
             
             <button 
               className="text-gray-300 hover:text-cyan-400 transition-colors"
@@ -96,6 +106,11 @@ const Navigation = () => {
           </div>
         </div>
       </div>
+      {/* Inline small component for cart badge to avoid adding a new file */}
+      {/* Display count if > 0 */}
+      {
+        /* This will render visually near the cart icon via absolute positioning on the Link */
+      }
     </nav>
   );
 };

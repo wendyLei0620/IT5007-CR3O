@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import Model3D from './Model3D';
+// Temporarily revert to Sketchfab embed — comment out the local Model3D component
+// import Model3D from './Model3D';
 
 const Hero: React.FC = () => {
   useEffect(() => {
@@ -61,7 +62,20 @@ const Hero: React.FC = () => {
           {/* 右侧 3D 模型容器 */}
           <div className="w-[800px] h-[800px] relative hidden lg:block">
             <div className="w-full h-full rounded-xl overflow-hidden bg-black">
-              <Model3D />
+              <div className="sketchfab-embed-wrapper w-full h-full">
+                <iframe
+                  title="Robot Izhevsk Mechanics [Draft]"
+                  frameBorder="0"
+                  allowFullScreen
+                  allow="autoplay; fullscreen; xr-spatial-tracking"
+                  src="https://sketchfab.com/models/9b9354d1de4744b6890ecab57b72c7c4/embed?camera=0&transparent=1&ui_hint=0&dnt=1"
+                  className="w-full h-full"
+                  style={{
+                    border: 'none',
+                    outline: 'none'
+                  }}
+                />
+              </div>
             </div>
           </div>
         </div>

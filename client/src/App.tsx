@@ -8,9 +8,11 @@ import FAQ from './components/FAQ';
 import Footer from './components/Footer';
 import SignIn from './components/Signin';
 import LoadingPage from './components/LoadingPage';
+import { CartProvider } from './context/CartContext';
+import Checkout from './pages/Checkout';
 
 function App() {
-  const [isLoading, setIsLoading] = useState(false); // 改为 false 暂时禁用 loading
+  const [isLoading, setIsLoading] = useState(false); // 初始启用 loading 页面
 
   return (
     <>
@@ -19,8 +21,9 @@ function App() {
       
       {/* 主页面始终在后台渲染，但在 loading 时隐藏 */}
       <div className={isLoading ? 'invisible' : 'visible'}>
-        <Router>
-          <Routes>
+        <CartProvider>
+          <Router>
+            <Routes>
             {/* Main homepage */}
             <Route path="/" element={
               <div className="bg-black text-white">
@@ -34,6 +37,14 @@ function App() {
             } />
             
             {/* Sign In page - shows modal over homepage */}
+            <Route path="/checkout" element={
+              <div className="bg-black text-white">
+                <Navigation />
+                <Checkout />
+                <Footer />
+              </div>
+            } />
+
             <Route path="/signin" element={
               <div className="bg-black text-white">
                 <Navigation />
@@ -47,6 +58,7 @@ function App() {
             } />
           </Routes>
         </Router>
+        </CartProvider>
       </div>
     </>
   );
