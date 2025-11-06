@@ -23,20 +23,19 @@ const Services = () => {
   ];
 
   return (
-    <section className="py-20 bg-gray-900 text-white">
+    <section className="py-16 bg-black text-white">
       <div className="max-w-7xl mx-auto px-6">
         <div className="text-center mb-16">
-          <h2 className="text-4xl font-bold mb-4">
-            <span className="bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
-              Services We Provide
-            </span>
-          </h2>
-          <p className="text-gray-400 text-lg max-w-2xl mx-auto">
+          <div className="mb-4">
+            <h2 className="text-5xl font-bold text-white" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+              How it Works
+            </h2>
+          </div>
+          <p className="text-gray-400 text-lg max-w-2xl mx-auto font-light" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
             End-to-end 3D printing solutions with cutting-edge technology and expert craftsmanship
           </p>
         </div>
-        
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="grid lg:grid-cols-3 gap-8 mt-8">
           {services.map((service, index) => (
             <div
               key={index}
@@ -45,15 +44,15 @@ const Services = () => {
               <div className="mb-6 text-cyan-400 group-hover:text-cyan-300 transition-colors duration-300">
                 {service.icon}
               </div>
-              <h3 className="text-2xl font-bold mb-4 text-white group-hover:text-cyan-400 transition-colors duration-300">
+              <h3 className="text-2xl font-bold mb-4 text-white group-hover:text-cyan-400 transition-colors duration-300" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
                 {service.title}
               </h3>
-              <p className="text-gray-400 mb-6 leading-relaxed">
+              <p className="text-gray-300 mb-6 font-light" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
                 {service.description}
               </p>
               <ul className="space-y-2">
                 {service.features.map((feature, featureIndex) => (
-                  <li key={featureIndex} className="flex items-center text-gray-300">
+                  <li key={featureIndex} className="flex items-center text-gray-300 font-light" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
                     <div className="w-2 h-2 bg-cyan-400 rounded-full mr-3"></div>
                     {feature}
                   </li>

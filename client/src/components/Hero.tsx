@@ -1,69 +1,80 @@
-import { useState, useEffect } from 'react';
-import { Upload, Play, Printer } from 'lucide-react';
+import React, { useEffect } from 'react';
+// Temporarily revert to Sketchfab embed — comment out the local Model3D component
+// import Model3D from './Model3D';
 
-const Hero = () => {
-  const [rotateY, setRotateY] = useState(0);
-
+const Hero: React.FC = () => {
   useEffect(() => {
-    const interval = setInterval(() => {
-      setRotateY(prev => prev + 1);
-    }, 50);
-    return () => clearInterval(interval);
+    // 锁定初始视口高度，防止打开开发者工具时跳动
+    const setInitialHeight = () => {
+      const vh = window.innerHeight;
+      document.documentElement.style.setProperty('--hero-height', `${vh}px`);
+    };
+    
+    setInitialHeight();
+    // 只在初始加载时设置一次，之后不再更新
   }, []);
 
   return (
-    <section className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-black text-white flex items-center relative overflow-hidden">
-      {/* Background Effects */}
-      <div className="absolute inset-0">
-        <div className="absolute top-20 left-20 w-72 h-72 bg-cyan-500/10 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute bottom-20 right-20 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
-      </div>
-      
-      <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center relative z-10">
-        <div className="space-y-8">
-          <div className="space-y-4">
-            <h1 className="text-5xl lg:text-7xl font-bold leading-tight">
-              <span className="bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 bg-clip-text text-transparent">
-                Future
-              </span>
-              <br />
-              <span className="text-white">3D Printing</span>
-            </h1>
-            <p className="text-xl text-gray-300 max-w-lg">
-              Transform your ideas into reality with cutting-edge 3D printing technology. 
-              Upload, print, and receive your models with precision and speed.
-            </p>
-          </div>
-          
-          <div className="flex flex-col sm:flex-row gap-4">
-            <button className="px-8 py-4 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold rounded-lg hover:from-cyan-600 hover:to-blue-700 transition-all duration-300 transform hover:scale-105 shadow-lg shadow-cyan-500/25">
-              <Upload className="inline mr-2" size={20} />
-              Upload Model
-            </button>
-            <button className="px-8 py-4 border-2 border-cyan-400 text-cyan-400 font-semibold rounded-lg hover:bg-cyan-400 hover:text-gray-900 transition-all duration-300 transform hover:scale-105">
-              <Play className="inline mr-2" size={20} />
-              Watch Demo
-            </button>
-          </div>
-        </div>
-        
-        {/* 3D Model Animation */}
-        <div className="flex justify-center">
-          <div className="relative">
-            <div 
-              className="w-80 h-80 relative"
+    <section className="relative w-full flex items-center justify-center overflow-hidden hero-section bg-black">
+      {/* Content */}
+      <div className="relative flex items-center justify-between w-full h-full" style={{ zIndex: 2 }}>
+        <div className="max-w-7xl mx-auto px-6 w-full flex items-center justify-between gap-12">
+          {/* 左侧文字内容 */}
+          <div className="flex flex-col justify-center space-y-6 max-w-2xl flex-1">
+            <h1 
+              className="text-4xl md:text-5xl lg:text-6xl font-bold text-white tracking-wide"
               style={{ 
-                transform: `perspective(1000px) rotateY(${rotateY}deg)`,
-                transformStyle: 'preserve-3d'
+                fontFamily: "'Space Grotesk', sans-serif",
+                textShadow: '0 0 10px rgba(0,0,0,0.5)',
+                lineHeight: '1.4',
+                letterSpacing: '0.06em'
               }}
             >
-              {/* 3D Cube representation */}
-              <div className="absolute inset-0 border-2 border-cyan-400/50 rounded-lg bg-gradient-to-br from-cyan-500/20 to-purple-500/20 backdrop-blur-sm">
-                <div className="absolute top-4 left-4 w-4 h-4 bg-cyan-400 rounded-full animate-ping"></div>
-                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
-                  <Printer size={64} className="text-cyan-400" />
-                </div>
-                <div className="absolute bottom-4 right-4 w-4 h-4 bg-purple-400 rounded-full animate-ping delay-500"></div>
+              CRAFT
+              <br />
+              YOUR
+              <br />
+              3D CREATION
+            </h1>
+            <p className="text-lg md:text-xl text-gray-300 max-w-xl font-light" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+              Experience the future of digital creation. Transform your vision into reality with our cutting-edge platform.
+            </p>
+            <div className="flex gap-4 pt-4">
+              <button 
+                className="px-6 py-3 rounded-lg transition-all duration-300 hover:bg-cyan-400 hover:scale-105"
+                style={{ 
+                  fontFamily: "'Space Grotesk', sans-serif",
+                  backgroundColor: 'rgb(6, 182, 212)', // cyan-500
+                  color: '#ffffff'
+                }}
+              >
+                Upload Model
+              </button>
+              <button 
+                className="px-6 py-3 border border-white text-white rounded-lg hover:bg-white hover:text-black transition-colors"
+                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+              >
+                Try Samples
+              </button>
+            </div>
+          </div>
+
+          {/* 右侧 3D 模型容器 */}
+          <div className="w-[800px] h-[800px] relative hidden lg:block">
+            <div className="w-full h-full rounded-xl overflow-hidden bg-black">
+              <div className="sketchfab-embed-wrapper w-full h-full">
+                <iframe
+                  title="Robot Izhevsk Mechanics [Draft]"
+                  frameBorder="0"
+                  allowFullScreen
+                  allow="autoplay; fullscreen; xr-spatial-tracking"
+                  src="https://sketchfab.com/models/9b9354d1de4744b6890ecab57b72c7c4/embed?camera=0&transparent=1&ui_hint=0&dnt=1"
+                  className="w-full h-full"
+                  style={{
+                    border: 'none',
+                    outline: 'none'
+                  }}
+                />
               </div>
             </div>
           </div>
