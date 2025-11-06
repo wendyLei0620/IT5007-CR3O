@@ -16,6 +16,7 @@ const ProductSchema = new Schema({
     depth: { type: Number, required: true }
   },
   createdAt: { type: Date, default: Date.now }
+  //todo:status field? 
 });
 
 export default model('Product', ProductSchema);

@@ -47,6 +47,8 @@ export async function removeFromCart(userId: string, productId: string) {
   return cart;
 }
 
+//quantity update
+
 //clear cart
 export async function clearCart(userId: string) {
   const cart = await Cart.findOne({ user: userId });
