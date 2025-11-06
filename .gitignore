@@ -46,6 +46,7 @@ node_modules/.vite
 
 # Test
 server/src/tests
+server/test.http
 
 # ESLint cache
 .eslintcache

@@ -28,11 +28,12 @@
     "express": "^5.1.0",
     "express-rate-limit": "^8.1.0",
     "ioredis": "^5.8.2",
-    "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.19.1",
     "multer": "^2.0.2",
     "node-fetch": "^3.3.2",
-    "nodemailer": "^7.0.9"
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.19.1",
+    "nodemailer": "^7.0.9",
+    "stripe": "^19.2.0"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",
