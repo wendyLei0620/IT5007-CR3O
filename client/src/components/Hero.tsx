@@ -1,8 +1,10 @@
 import React, { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 // Temporarily revert to Sketchfab embed — comment out the local Model3D component
 // import Model3D from './Model3D';
 
 const Hero: React.FC = () => {
+  const navigate = useNavigate();
   useEffect(() => {
     // 锁定初始视口高度，防止打开开发者工具时跳动
     const setInitialHeight = () => {
@@ -41,6 +43,7 @@ const Hero: React.FC = () => {
             </p>
             <div className="flex gap-4 pt-4">
               <button 
+                onClick={() => navigate('/upload')}
                 className="px-6 py-3 rounded-lg transition-all duration-300 hover:bg-cyan-400 hover:scale-105"
                 style={{ 
                   fontFamily: "'Space Grotesk', sans-serif",
@@ -51,6 +54,7 @@ const Hero: React.FC = () => {
                 Upload Model
               </button>
               <button 
+                onClick={() => navigate('/#gallery')}
                 className="px-6 py-3 border border-white text-white rounded-lg hover:bg-white hover:text-black transition-colors"
                 style={{ fontFamily: "'Space Grotesk', sans-serif" }}
               >

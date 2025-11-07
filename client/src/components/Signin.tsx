@@ -1,21 +1,24 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { X } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
-const SignIn = () => {
+const SignIn: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  // Get the "continue" or "redirect" parameter from URL (like YouTube does)
+  const continueUrl = searchParams.get('continue') || searchParams.get('redirect') || '/';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setLoading(true);
 
-    try {
-      const response = await fetch('http://localhost:3000/api/users/login', {
+      try {
+      const response = await fetch('/api/users/login', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -30,8 +33,10 @@ const SignIn = () => {
         localStorage.setItem('token', data.token);
         localStorage.setItem('user', JSON.stringify(data.user));
         
-        // Redirect to home page
-        navigate('/');
+        // Redirect to the "continue" URL (YouTube-style redirect)
+        // Decode in case it's URL-encoded
+        const decodedUrl = decodeURIComponent(continueUrl);
+        navigate(decodedUrl);
       } else {
         setError(data.error || 'Login failed');
       }
@@ -42,34 +47,22 @@ const SignIn = () => {
     }
   };
 
-  const handleClose = () => {
-    navigate('/');
-  };
-
   return (
-    <>
-      {/* Background overlay with transparency */}
-      <div className="fixed inset-0 bg-black/60 z-40"></div>
-      
-      {/* Sign in modal */}
-      <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-50 w-full max-w-lg">
-        <div className="mx-4 space-y-6 bg-gray-800 p-10 rounded-2xl relative shadow-2xl border border-gray-700">
-        {/* Close button */}
-        <button
-          onClick={handleClose}
-          className="absolute top-4 right-4 text-gray-400 hover:text-white transition-colors p-2 hover:bg-gray-700 rounded-full"
-          aria-label="Close"
-        >
-          <X size={20} />
-        </button>
+    <div className="min-h-screen flex items-center justify-center py-16 relative">
+      {/* Logo in top right corner */}
+      <button
+        onClick={() => navigate('/')}
+        className="absolute top-8 right-8 text-3xl font-zen-dots text-white hover:text-cyan-400 transition-colors"
+        aria-label="Go to homepage"
+      >
+        CR3O
+      </button>
+
+      <div className="w-full max-w-lg mx-4 bg-gray-800 p-10 rounded-2xl shadow-2xl border border-gray-700">
         {/* Header */}
         <div className="text-center">
-          <h2 className="mt-2 text-4xl font-zen-dots text-white">
-            Welcome Back
-          </h2>
-          <p className="mt-3 text-base text-gray-400">
-            Sign in to continue to CR3O
-          </p>
+          <h2 className="mt-2 text-4xl font-zen-dots text-white">Welcome Back</h2>
+          <p className="mt-3 text-base text-gray-400">Sign in to continue to CR3O</p>
         </div>
 
         {/* Error message */}
@@ -142,17 +135,16 @@ const SignIn = () => {
         </form>
 
         {/* Footer */}
-        <div className="text-center">
+        <div className="text-center mt-6">
           <p className="text-sm text-gray-400">
             Don't have an account?{' '}
-            <a href="#" className="font-medium text-cyan-500 hover:text-cyan-400">
+            <button onClick={() => navigate('/signup')} className="font-medium text-cyan-500 hover:text-cyan-400">
               Sign up
-            </a>
+            </button>
           </p>
         </div>
       </div>
     </div>
-    </>
   );
 };
 

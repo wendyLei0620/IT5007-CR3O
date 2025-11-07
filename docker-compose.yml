@@ -28,6 +28,8 @@ services:
     depends_on:
       - mongo
       - redis
+    env_file:
+      - ./server/.env
     environment:
       - MONGO_URI=mongodb://mongo:27017/course_project_db
       - REDIS_HOST=redis://redis:6379
