@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
-import ModelCard from './ModelCard'; // 👈 绝对保留这一行！
+import ModelCard from './ModelCard'; 
 
-// 定义模型数据结构，以便在 Gallery 和 ModelCard 中共享
+
 export interface SketchfabModel {
   uid: string;
   name: string;
