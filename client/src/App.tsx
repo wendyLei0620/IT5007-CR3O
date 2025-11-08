@@ -17,7 +17,7 @@ import Checkout from './pages/Checkout';
 import CartDrawer from './components/CartDrawer';
 
 function App() {
-  const [isLoading, setIsLoading] = useState(true); // 初始启用 loading 页面
+  const [isLoading, setIsLoading] = useState(false); // 初始启用 loading 页面
   const [cartOpen, setCartOpen] = useState(false);
 
   return (
@@ -60,9 +60,7 @@ function App() {
             } />
             <Route path="/signup" element={
               <div className="bg-black text-white">
-                <Navigation onOpenCart={() => setCartOpen(true)} />
                 <SignUp />
-                <Footer />
               </div>
             } />
 
