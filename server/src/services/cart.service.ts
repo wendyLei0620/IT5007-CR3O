@@ -63,3 +63,19 @@ export async function clearCart(userId: string) {
   await cart.save();
   return cart;
 }
+
+//toggle selected status of a product in cart
+export async function toggleSelectProduct(userId: string, productId: string) {
+  const cart = await Cart.findOne({ user: userId });
+  if (!cart) return null;
+
+  const item = cart.items.find(
+    (i: any) => i.product.toString() === productId
+  );
+  if (item) {
+    item.selected = !item.selected;
+    cart.updatedAt = new Date();
+    await cart.save();
+  }
+  return cart;
+}

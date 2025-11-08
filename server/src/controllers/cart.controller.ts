@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { addToCart, getCart, removeFromCart, clearCart } from '../services/cart.service.js';
+import { addToCart, getCart, removeFromCart, clearCart, toggleSelectProduct } from '../services/cart.service.js';
 import { createProduct } from '../services/product.service.js';
 import { Color } from '../models/product.model.js';
 
@@ -99,5 +99,25 @@ export async function clearCartController(req: Request, res: Response) {
     res.json({ ok: true, data: cart });
   } catch (err) {
     res.status(500).json({ ok: false, error: 'Failed to clear cart' });
+  }
+}
+
+/**
+ * Controller to toggle selected status of a product in cart
+ * @param req - Express request object
+ * @param res - Express response object
+ * @returns 
+ */
+export async function toggleSelectProductController(req: Request, res: Response) {
+  const userId = req.user?.id;  // get userId from JWT
+  const { productId } = req.body;
+  if (!userId || !productId) {
+    return res.status(400).json({ ok: false, error: 'Missing userId or productId' });
+  }
+  try {
+    const cart = await toggleSelectProduct(userId, productId);
+    res.json({ ok: true, data: cart });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: 'Failed to toggle product selection' });
   }
 }
