@@ -9,7 +9,7 @@ enum Color {
 const ProductSchema = new Schema({
   serialNumber: { type: String, required: true, unique: true }, // serial number of product
   name: { type: String, required: true, trim: true }, // name of product
-  price: { type: Number, required: true, min: 0 },    // price of product
+  price: { type: Number, min: 0 },                    // price of product (determined after slicing)
   // !!!calculate price to be completed
   imageUrl: { type: String },                         // image URL of product
   owner: { type: Types.ObjectId, ref: 'User', required: true }, // owner of product

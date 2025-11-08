@@ -12,12 +12,11 @@ import { Color } from '../models/product.model.js';
  */
 export async function addToCartController(req: Request, res: Response) {
   const userId = req.user?.id; // get userId from JWT
-  const { name, price, material, color, dimensions, quantity } = req.body;
-  // dimensions will be ignored if not provided
+  const { name, material, color, quantity } = req.body;
   
-  if (!userId || !name || !price || !material || !color) {
+  if (!userId || !name || !material || !color) {
     return res.status(400).json({
-       ok: false, error: 'Missing userId or required product fields (name, price, material, color)' 
+       ok: false, error: 'Missing userId or required product fields (name, material, color)' 
       });
   }
 
@@ -32,10 +31,8 @@ export async function addToCartController(req: Request, res: Response) {
     // Create product first
     const productId = await createProduct(userId, {
       name,
-      price,
       material,
-      color,
-      dimensions
+      color
     });
     
     // Then add to cart
