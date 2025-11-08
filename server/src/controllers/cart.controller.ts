@@ -1,24 +1,48 @@
 import type { Request, Response } from 'express';
 import { addToCart, getCart, removeFromCart, clearCart } from '../services/cart.service.js';
+import { createProduct } from '../services/product.service.js';
+import { Color } from '../models/product.model.js';
 
 /**
  * Controller to add merchandise to cart
- * @param req - Express request object
+ * Creates the product when adding to cart (lazy creation)
+ * @param req - Express request object with productData in body
  * @param res - Express response object
  * @returns 
  */
 export async function addToCartController(req: Request, res: Response) {
   const userId = req.user?.id; // get userId from JWT
-  const { productId, quantity } = req.body;
-  if (!userId || !productId) {
+  const { name, price, material, color, dimensions, quantity } = req.body;
+  // dimensions will be ignored if not provided
+  
+  if (!userId || !name || !price || !material || !color) {
     return res.status(400).json({
-       ok: false, error: 'Missing userId or productId' 
+       ok: false, error: 'Missing userId or required product fields (name, price, material, color)' 
       });
   }
+
+  // Validate color enum
+  if (!Object.values(Color).includes(color)) {
+    return res.status(400).json({
+      ok: false, error: `Invalid color. Allowed values: ${Object.values(Color).join(', ')}`
+    });
+  }
+  
   try {
+    // Create product first
+    const productId = await createProduct(userId, {
+      name,
+      price,
+      material,
+      color,
+      dimensions
+    });
+    
+    // Then add to cart
     const cart = await addToCart(userId, productId, quantity || 1);
     res.json({ ok: true, data: cart });
   } catch (err) {
+    console.error('Error adding to cart:', err);
     res.status(500).json({ ok: false, error: 'Failed to add to cart' });
   }
 }
