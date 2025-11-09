@@ -62,11 +62,12 @@ export async function startSlicing(filename: string): Promise<string> {
     await fs.mkdir(path.dirname(gcodeHost), { recursive: true });
 
     // CuraEngine 参数（使用容器内路径）
+    // CuraEngine 参数（使用容器内路径）
     const inArg = path.posix.join(UPLOAD_DIR.replace(/\\/g, '/'), safe);
     const outArg = path.posix.join(UPLOAD_DIR.replace(/\\/g, '/'), 'gcode', gcodeName);
     const curaArgs = [
         'slice', '-v', '-p',
-        '-d', 'definitions',
+        '-d', '/opt/CuraEngine/CuraEngine/definitions',
         '-j', CURA_DEF,
         '-s', 'machine_extruder_count=1',
         '-s', 'extruder_nr=0',
@@ -74,6 +75,7 @@ export async function startSlicing(filename: string): Promise<string> {
         '-o', outArg
     ];
 
+    // spawn 调用 CuraEngine
     const run = (cmd: string, args: string[]) => new Promise<{ stdout: string; stderr: string }>((resolve, reject) => {
         const child = spawn(cmd, args, { stdio: ['ignore', 'pipe', 'pipe'] });
         let out = '', err = '';
@@ -91,8 +93,9 @@ export async function startSlicing(filename: string): Promise<string> {
         });
     });
 
-    // 直接在容器内运行 CuraEngine（要求 CuraEngine 在 PATH）
+    // 直接在容器内运行 CuraEngine
     await run('CuraEngine', curaArgs);
+
 
     // 验证输出
     try {
