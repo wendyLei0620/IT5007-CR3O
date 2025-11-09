@@ -7,13 +7,14 @@
   "scripts": {
     "clean": "rimraf dist",
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "tsx watch src/index.ts",
-    "dev:worker": "tsx src/workers/print.worker.ts",
-    "dev:queue-events": "tsx src/queues/print.queue.events.ts",
+    "dev": "tsx watch src/index.js",
+    "dev:worker": "tsx src/workers/print.worker.js",
+    "dev:queue-events": "tsx src/queues/print.queue.events.js",
     "build": "npm run clean && tsc",
     "start": "node dist/index.js",
     "start:worker": "node dist/workers/print.worker.js",
-    "start:queue-events": "node dist/queues/print.queue.events.js"
+    "start:queue-events": "node dist/queues/print.queue.events.js",
+    "start:slicer-worker": "node dist/workers/slice.worker.js"
   },
   "keywords": [],
   "author": "",
