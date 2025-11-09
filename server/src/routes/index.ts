@@ -4,6 +4,7 @@ import authRoutes from './auth.routes.js';
 import modelsRoutes from './models.routes.js';
 import printsRouter from './prints.routes.js';
 import cartRoutes from './cart.routes.js';
+import orderRoutes from './order.routes.js';
 
 const router = Router();
 
@@ -17,4 +18,5 @@ router.use('/models', modelsRoutes);
 router.use('/prints', printsRouter);
 
 router.use('/cart', cartRoutes);
+router.use('/orders', orderRoutes);
 export default router;

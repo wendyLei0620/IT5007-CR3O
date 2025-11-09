@@ -9,46 +9,73 @@ function generateOrderNumber(userId: string): string {
     return `ORD-${userId}-${timestamp}-${random}`;
 }
 
-
+/**
+ * Create order from selected items in cart
+ * Only includes items with selected: true
+ */
 export async function createOrderFromCart(userId: string, address: any) {
     const orderNumber = generateOrderNumber(userId);
     const cart = await Cart.findOne({ user: userId }).populate('items.product');
+    
     if (!cart || cart.items.length === 0) {
         throw new Error('Cart is empty');
     }
 
-    const totalPrice = cart.items.reduce((sum, item) => {
-        const product = item.product as any; // type assertion
-        return sum + (product.price * item.quantity);
-    }, 0);
+    // Filter only selected items
+    const selectedItems = cart.items.filter((item: any) => item.selected);
+    if (selectedItems.length === 0) {
+        throw new Error('No items selected for checkout');
+    }
 
-    //todo: apply discounts, taxes, shipping fees -- redis
+    // Calculate prices
+    let subTotal = 0;
+    selectedItems.forEach((item: any) => {
+        const product = item.product as any;
+        subTotal += product.price * item.quantity;
+    });
+
+    // TODO: apply discounts, taxes, shipping fees from redis or config
+    const shippingFee = 0;
+    const tax = 0;
+    const totalPrice = subTotal + shippingFee + tax;
 
     const order = new Order({
         orderNumber,
         user: userId,
-        products: cart.items.map(item => ({ product: item.product, quantity: item.quantity })),
+        products: selectedItems.map((item: any) => ({ 
+            product: item.product, 
+            quantity: item.quantity 
+        })),
+        subTotal,
+        shippingFee,
+        tax,
         totalPrice,
         address,
+        status: 'pending'
     });
 
     await order.save();
 
-    // Clear the cart items after creating the order
-    await Cart.findOneAndUpdate({ user: userId }, { items: [] });
+    // Remove selected items from cart
+    const remainingItems = cart.items.filter((item: any) => !item.selected);
+    await Cart.findOneAndUpdate({ user: userId }, { items: remainingItems });
 
     return order;
-
 }
 
-//process payment
-export async function processPayment(orderNumber: string, paymentMethodId: string) {
-    const order = await Order.findById(orderNumber)
+/**
+ * Process payment for order
+ */
+export async function processPayment(orderId: string, paymentMethodId: string) {
+    const order = await Order.findById(orderId);
     if (!order) throw new Error('Order not found');
 
-    //
+    if (order.status !== 'pending') {
+        throw new Error('Order is not pending');
+    }
+
     const paymentIntent = await stripe.paymentIntents.create({
-        amount: order.totalPrice * 100, // Stripe 用分
+        amount: Math.round(order.totalPrice * 100), // Stripe uses cents
         currency: 'sgd',
         payment_method: paymentMethodId,
         confirm: true,
@@ -56,8 +83,47 @@ export async function processPayment(orderNumber: string, paymentMethodId: strin
 
     if (paymentIntent.status === 'succeeded') {
         order.status = 'paid';
+        order.updatedAt = new Date();
         await order.save();
     }
 
     return paymentIntent;
+}
+
+/**
+ * Cancel order (only pending orders can be cancelled)
+ */
+export async function cancelOrder(orderId: string, userId: string) {
+    const order = await Order.findById(orderId);
+    
+    if (!order) throw new Error('Order not found');
+    
+    // Verify ownership
+    if (order.user.toString() !== userId) {
+        throw new Error('Unauthorized: you cannot cancel this order');
+    }
+
+    if (order.status !== 'pending') {
+        throw new Error(`Cannot cancel order with status: ${order.status}`);
+    }
+
+    order.status = 'cancelled';
+    order.updatedAt = new Date();
+    await order.save();
+
+    // Return cancelled items to cart
+    const cart = await Cart.findOne({ user: userId });
+    if (cart) {
+        for (const product of order.products) {
+            cart.items.push({
+                product: product.product,
+                quantity: product.quantity,
+                selected: false
+            });
+        }
+        cart.updatedAt = new Date();
+        await cart.save();
+    }
+
+    return order;
 }

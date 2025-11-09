@@ -6,7 +6,7 @@ const CartSchema = new Schema({
     {
       product: { type: Types.ObjectId, ref: 'Product', required: true },
       quantity: { type: Number, default: 1 },
-      selected: { type: Boolean, default: true }  // 标记是否被选中用于切片
+      selected: { type: Boolean, default: true }  // indicates if the item is selected for checkout
     }
   ],
   updatedAt: { type: Date, default: Date.now }
