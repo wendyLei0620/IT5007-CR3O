@@ -1,24 +1,29 @@
 import { Schema, model, Types } from 'mongoose';
 
-enum Color {
-  WHITE = '#FFFFFF',
-  GRAY = '#808080',
-  ORANGE = '#FFA500'
+enum Material {
+  PLA = 'PLA',
+  ABS = 'ABS',
+  PETG = 'PETG',
+  Resin = 'Resin'
 }
 
 const ProductSchema = new Schema({
   serialNumber: { type: String, required: true, unique: true }, // serial number of product
   name: { type: String, required: true, trim: true }, // name of product
-  price: { type: Number, min: 0 },                    // price of product (determined after slicing)
-  // !!!calculate price to be completed
+  price: { type: Number, required: true, min: 0 },    // price of product (set after slicing)
   imageUrl: { type: String },                         // image URL of product
   owner: { type: Types.ObjectId, ref: 'User', required: true }, // owner of product
-  material: { type: String, required: true },         // material of product
+  material: { 
+    type: String, 
+    required: true,
+    enum: Object.values(Material) // validate against enum values
+  },                                                   // material of product
   color: { 
     type: String, 
     required: true,
-    enum: Object.values(Color) // validate against enum values
-  },                                                   // color of product
+    // Store hex color code (e.g., '#FFFFFF', '#808080', '#FFA500')
+    match: /^#[0-9A-Fa-f]{6}$/
+  },                                                   // color of product (hex code)
   dimensions: {                                       // original dimensions of STL file (optional reference)
     width: { type: Number },
     height: { type: Number },
@@ -29,5 +34,5 @@ const ProductSchema = new Schema({
   //todo:status field? 
 });
 
-export { Color };
+export { Material };
 export default model('Product', ProductSchema);

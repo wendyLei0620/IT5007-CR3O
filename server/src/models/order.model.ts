@@ -9,6 +9,9 @@ const OrderSchema = new Schema({
       quantity: { type: Number, required: true, min: 1 }                 // quantity of product
     }
   ],
+  subTotal: { type: Number, required: true, min: 0 },   // subtotal price before tax and shipping
+  shippingFee: { type: Number, required: true, min: 0 }, // shipping fee
+  tax: { type: Number, required: true, min: 0 },         // tax amount
   totalPrice: { type: Number, required: true, min: 0 }, // total price of order
   status: { 
     type: String, 

@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { addToCart, getCart, removeFromCart, clearCart, toggleSelectProduct } from '../services/cart.service.js';
 import { createProduct } from '../services/product.service.js';
-import { Color } from '../models/product.model.js';
+import { Material } from '../models/product.model.js';
 
 /**
  * Controller to add merchandise to cart
@@ -12,18 +12,33 @@ import { Color } from '../models/product.model.js';
  */
 export async function addToCartController(req: Request, res: Response) {
   const userId = req.user?.id; // get userId from JWT
-  const { name, material, color, quantity } = req.body;
+  const { name, material, color, price, quantity } = req.body;
   
-  if (!userId || !name || !material || !color) {
+  if (!userId || !name || !material || !color || price === undefined) {
     return res.status(400).json({
-       ok: false, error: 'Missing userId or required product fields (name, material, color)' 
+       ok: false, error: 'Missing userId or required product fields (name, material, color, price)' 
       });
   }
 
-  // Validate color enum
-  if (!Object.values(Color).includes(color)) {
+  // Validate price
+  if (typeof price !== 'number' || price < 0) {
     return res.status(400).json({
-      ok: false, error: `Invalid color. Allowed values: ${Object.values(Color).join(', ')}`
+      ok: false, error: 'Price must be a non-negative number'
+    });
+  }
+
+  // Validate material enum
+  if (!Object.values(Material).includes(material)) {
+    return res.status(400).json({
+      ok: false, error: `Invalid material. Allowed values: ${Object.values(Material).join(', ')}`
+    });
+  }
+
+  // Validate color format (hex color code like #FFFFFF)
+  const hexColorRegex = /^#[0-9A-Fa-f]{6}$/;
+  if (!hexColorRegex.test(color)) {
+    return res.status(400).json({
+      ok: false, error: 'Color must be a valid hex code (e.g., #FFFFFF, #808080, #FFA500)'
     });
   }
   
@@ -32,7 +47,8 @@ export async function addToCartController(req: Request, res: Response) {
     const productId = await createProduct(userId, {
       name,
       material,
-      color
+      color,
+      price
     });
     
     // Then add to cart
