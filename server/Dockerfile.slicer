@@ -1,0 +1,20 @@
+FROM cura-engine-image:latest
+
+USER root
+RUN apt-get update \
+  && apt-get install -y curl ca-certificates build-essential \
+  && curl -fsSL https://deb.nodesource.com/setup_18.x | bash - \
+  && apt-get install -y nodejs \
+  && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /usr/src/app
+
+COPY package*.json ./
+RUN npm ci
+
+COPY . .
+RUN npm run build
+
+RUN npm prune --production
+
+CMD ["node", "dist/workers/slicer.worker.js"]

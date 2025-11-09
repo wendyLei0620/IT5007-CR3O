@@ -1,91 +1,337 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { X } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 
 const Checkout: React.FC = () => {
   const navigate = useNavigate();
-  const { items, updateQty, removeItem, subtotal, clear } = useCart();
-  const [name, setName] = useState('');
+  const { items, subtotal, clear } = useCart();
+  
+  // Form states
+  const [firstName, setFirstName] = useState('');
   const [email, setEmail] = useState('');
-  const [address, setAddress] = useState('');
-  const shipping = items.length > 0 ? 5.0 : 0;
-  const total = subtotal() + shipping;
+  const [phone, setPhone] = useState('');
+  const [mailingAddress, setMailingAddress] = useState('');
+  const [city, setCity] = useState('');
+  const [postCode, setPostCode] = useState('');
+  const [country, setCountry] = useState('');
+  const [sameAddress, setSameAddress] = useState(true);
+  const [couponCode, setCouponCode] = useState('');
+  
+  // Section collapse states
+  const [personalOpen, setPersonalOpen] = useState(true);
+  const [shippingOpen, setShippingOpen] = useState(false);
+  const [paymentOpen, setPaymentOpen] = useState(false);
+
+  const shipping = items.length > 0 ? 10.85 : 0;
+  const discount = 9.0;
+  const total = subtotal() + shipping - discount;
 
   const placeOrder = () => {
-    // Minimal placeholder behaviour: clear cart and show confirmation
     clear();
     alert('Order placed! We will email you a receipt shortly.');
+    navigate('/');
+  };
+
+  const applyCoupon = () => {
+    alert('Coupon applied!');
   };
 
   return (
-    <div className="min-h-screen bg-black text-white py-24">
-      <div className="max-w-6xl mx-auto px-6">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-3xl font-bold">Checkout</h2>
-          {/* Close / Exit button */}
-          <button
-            onClick={() => navigate(-1)}
-            aria-label="Close checkout"
-            className="ml-4 p-2 rounded-full bg-gray-800 hover:bg-gray-700 transition-colors"
-          >
-            <X className="w-5 h-5 text-white" />
-          </button>
-        </div>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Cart items */}
-          <div className="lg:col-span-2 bg-gray-900 rounded-lg p-6">
-            <h3 className="text-xl font-semibold mb-4">Your cart</h3>
-            {items.length === 0 ? (
-              <p className="text-gray-400">Your cart is empty.</p>
-            ) : (
-              <div className="space-y-4">
-                {items.map((it) => (
-                  <div key={it.id} className="flex items-center justify-between bg-black/50 p-3 rounded">
-                    <div className="flex items-center gap-4">
-                      {it.thumbnail ? (
-                        <img src={it.thumbnail} className="w-20 h-20 object-cover rounded" alt={it.title} />
-                      ) : (
-                        <div className="w-20 h-20 bg-gray-800 rounded flex items-center justify-center text-sm text-gray-400">No image</div>
-                      )}
-                      <div>
-                        <div className="font-semibold">{it.title}</div>
-                        <div className="text-sm text-gray-400">${it.price.toFixed(2)}</div>
-                      </div>
-                    </div>
+    <div className="min-h-screen bg-black py-8 pt-24">
+      {/* Back to Home Button */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
+        <button
+          onClick={() => navigate('/')}
+          className="flex items-center gap-2 text-cyan-400 hover:text-cyan-300 transition-colors font-zen-dots text-sm uppercase"
+        >
+          ← Back to Home
+        </button>
+      </div>
 
-                    <div className="flex items-center gap-3">
-                      <input type="number" min={1} value={it.qty} onChange={(e) => updateQty(it.id, Number(e.target.value))} className="w-16 p-1 rounded bg-gray-800 text-white text-center" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Left Column - Shopping Cart & Coupon */}
+          <div className="space-y-6 font-space-grotesk">
+            {/* Shopping Cart */}
+            <div className="bg-gray-900 rounded-xl p-6 shadow-lg border border-gray-800">
+              <h2 className="text-xl font-semibold text-white mb-2">Shopping Cart</h2>
+              <p className="text-sm text-gray-400 mb-6">You have {items.length} items in your cart</p>
+              
+              {items.length === 0 ? (
+                <p className="text-gray-400 text-center py-8">Your cart is empty.</p>
+              ) : (
+                <div className="space-y-4 mb-6">
+                  {items.map((item) => (
+                    <div key={item.id} className="flex gap-4">
+                      {item.thumbnail ? (
+                        <img 
+                          src={item.thumbnail} 
+                          className="w-16 h-16 object-cover rounded-lg" 
+                          alt={item.title} 
+                        />
+                      ) : (
+                        <div className="w-16 h-16 bg-gray-200 rounded-lg flex items-center justify-center">
+                          <span className="text-xs text-gray-400">No image</span>
+                        </div>
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-medium text-white text-sm truncate">{item.title}</h3>
+                        <p className="text-xs text-gray-400 mt-0.5">
+                          Product item
+                        </p>
+                      </div>
                       <div className="text-right">
-                        <div className="font-medium">${(it.price * it.qty).toFixed(2)}</div>
-                        <button onClick={() => removeItem(it.id)} className="text-sm text-red-400 hover:underline">Remove</button>
+                        <p className="font-semibold text-white">${item.price.toFixed(2)}</p>
                       </div>
                     </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Price Summary */}
+              <div className="border-t border-gray-800 pt-4 space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-400">Subtotal</span>
+                  <span className="font-medium text-white">${subtotal().toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-400">Shipping Cost (+)</span>
+                  <span className="font-medium text-white">${shipping.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-400">Discount (-)</span>
+                  <span className="font-medium text-white">${discount.toFixed(2)}</span>
+                </div>
+                <div className="border-t border-gray-800 pt-2 mt-2">
+                  <div className="flex justify-between">
+                    <span className="font-semibold text-white">Total Payable</span>
+                    <span className="font-bold text-white text-lg">${total.toFixed(2)}</span>
                   </div>
-                ))}
+                </div>
               </div>
-            )}
+
+              <button
+                onClick={placeOrder}
+                className="w-full mt-6 bg-blue-600 text-white text-center py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors"
+              >
+                Place Order
+              </button>
+
+              <p className="text-xs text-gray-400 mt-4 text-center">
+                By placing your order, you agree to our company{' '}
+                <a href="#" className="text-blue-400 hover:underline">Privacy Policy</a>
+                {' '}and{' '}
+                <a href="#" className="text-blue-400 hover:underline">Conditions of Use</a>.
+              </p>
+            </div>
+
+            {/* Coupon Code */}
+            <div className="bg-gray-900 rounded-xl p-6 shadow-lg border border-gray-800">
+              <h3 className="font-semibold text-white mb-1">Coupon Code</h3>
+              <p className="text-sm text-gray-400 mb-4">Enter code to get discount instantly</p>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  placeholder="Coupon code"
+                  value={couponCode}
+                  onChange={(e) => setCouponCode(e.target.value)}
+                  className="flex-1 px-4 py-2 bg-gray-800 border border-gray-700 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                />
+                <button
+                  onClick={applyCoupon}
+                  className="px-6 py-2 bg-white text-black rounded-lg font-medium hover:bg-gray-100 transition-colors"
+                >
+                  Apply
+                </button>
+              </div>
+            </div>
           </div>
 
-          {/* Checkout form / summary */}
-          <aside className="bg-gray-900 rounded-lg p-6">
-            <h3 className="text-xl font-semibold mb-4">Payment & Shipping</h3>
-            <div className="space-y-3 mb-4">
-              <input placeholder="Full name" value={name} onChange={(e) => setName(e.target.value)} className="w-full p-2 rounded bg-black/60" />
-              <input placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full p-2 rounded bg-black/60" />
-              <textarea placeholder="Shipping address" value={address} onChange={(e) => setAddress(e.target.value)} className="w-full p-2 rounded bg-black/60" rows={4} />
+          {/* Right Column - Form Sections */}
+          <div className="lg:col-span-2 space-y-6 font-space-grotesk">
+            {/* Personal Details */}
+            <div className="bg-gray-900 rounded-xl shadow-lg border border-gray-800 overflow-hidden">
+              <button
+                onClick={() => setPersonalOpen(!personalOpen)}
+                className="w-full px-6 py-4 flex items-center justify-between hover:bg-gray-800 transition-colors"
+              >
+                <h2 className="text-lg font-semibold text-white">Your Personal Details</h2>
+                <ChevronDown
+                  className={`w-5 h-5 text-gray-400 transition-transform ${
+                    personalOpen ? 'transform rotate-180' : ''
+                  }`}
+                />
+              </button>
+              
+              {personalOpen && (
+                <div className="px-6 pb-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300 mb-2">
+                        First Name
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="First Name"
+                        value={firstName}
+                        onChange={(e) => setFirstName(e.target.value)}
+                        className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300 mb-2">
+                        Phone
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Phone Number"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300 mb-2">
+                        Email Address
+                      </label>
+                      <input
+                        type="email"
+                        placeholder="Email Address"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300 mb-2">
+                        Mailing Address
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Enter your address"
+                        value={mailingAddress}
+                        onChange={(e) => setMailingAddress(e.target.value)}
+                        className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300 mb-2">
+                        Country
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Country"
+                        value={country}
+                        onChange={(e) => setCountry(e.target.value)}
+                        className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300 mb-2">
+                        City
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="City"
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                        className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-300 mb-2">
+                        Post Code
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Post Code"
+                        value={postCode}
+                        onChange={(e) => setPostCode(e.target.value)}
+                        className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={sameAddress}
+                      onChange={(e) => setSameAddress(e.target.checked)}
+                      className="w-5 h-5 text-blue-600 border-gray-700 bg-gray-800 rounded focus:ring-2 focus:ring-blue-500"
+                    />
+                    <span className="text-sm text-gray-300">
+                      My delivery and mailing addresses are the same.
+                    </span>
+                  </label>
+
+                  <button
+                    onClick={() => {
+                      setPersonalOpen(false);
+                      setShippingOpen(true);
+                    }}
+                    className="mt-6 px-6 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
+                  >
+                    Next Step
+                  </button>
+                </div>
+              )}
             </div>
 
-            <div className="border-t border-gray-800 pt-4">
-              <div className="flex justify-between text-gray-400 mb-1">Subtotal</div>
-              <div className="flex justify-between mb-1">${subtotal().toFixed(2)}</div>
-              <div className="flex justify-between text-gray-400 mb-1">Shipping</div>
-              <div className="flex justify-between mb-4">${shipping.toFixed(2)}</div>
-              <div className="flex justify-between font-bold text-lg mb-4">Total <span>${total.toFixed(2)}</span></div>
-
-              <button onClick={placeOrder} className="w-full py-3 bg-cyan-400 text-black font-semibold rounded hover:scale-105 transition-transform">Place Order</button>
+            {/* Shipping Address */}
+            <div className="bg-gray-900 rounded-xl shadow-lg border border-gray-800 overflow-hidden">
+              <button
+                onClick={() => setShippingOpen(!shippingOpen)}
+                className="w-full px-6 py-4 flex items-center justify-between hover:bg-gray-800 transition-colors"
+              >
+                <h2 className="text-lg font-semibold text-white">Shipping Address</h2>
+                <ChevronDown
+                  className={`w-5 h-5 text-gray-400 transition-transform ${
+                    shippingOpen ? 'transform rotate-180' : ''
+                  }`}
+                />
+              </button>
+              
+              {shippingOpen && (
+                <div className="px-6 pb-6">
+                  <p className="text-sm text-gray-400 mb-4">
+                    {sameAddress 
+                      ? 'Using the same address as personal details.'
+                      : 'Please enter your shipping address.'}
+                  </p>
+                  {/* Add shipping address fields here if needed */}
+                </div>
+              )}
             </div>
-          </aside>
+
+            {/* Payment Info */}
+            <div className="bg-gray-900 rounded-xl shadow-lg border border-gray-800 overflow-hidden">
+              <button
+                onClick={() => setPaymentOpen(!paymentOpen)}
+                className="w-full px-6 py-4 flex items-center justify-between hover:bg-gray-800 transition-colors"
+              >
+                <h2 className="text-lg font-semibold text-white">Payment Info</h2>
+                <ChevronDown
+                  className={`w-5 h-5 text-gray-400 transition-transform ${
+                    paymentOpen ? 'transform rotate-180' : ''
+                  }`}
+                />
+              </button>
+              
+              {paymentOpen && (
+                <div className="px-6 pb-6">
+                  <p className="text-sm text-gray-400">Payment options will be displayed here.</p>
+                  {/* Add payment fields here */}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </div>

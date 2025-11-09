@@ -11,6 +11,10 @@ export default {
   			'zen-dots': [
   				'Zen Dots',
   				'sans-serif'
+  			],
+  			'space-grotesk': [
+  				'Space Grotesk',
+  				'sans-serif'
   			]
   		},
   		borderRadius: {

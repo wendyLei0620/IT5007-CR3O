@@ -1,37 +1,46 @@
-import  { useState, useCallback, useEffect } from 'react';
-import ModelCard from './ModelCard';
+import { useState, useCallback, useEffect } from 'react';
+import ModelCard from './ModelCard'; 
+
+
+export interface SketchfabModel {
+  uid: string;
+  name: string;
+  embedUrl: string;
+  viewerUrl: string;
+  thumbnails: {
+    images: Array<{
+      url: string;
+    }>;
+  };
+}
 
 const Gallery = () => {
-  const galleryItems = [
-    { title: "Automotive Parts", category: "Industrial", image: "🔧" },
-    { title: "Architectural Models", category: "Professional", image: "🏗️" },
-    { title: "Art Sculptures", category: "Creative", image: "🎨" },
-    { title: "Medical Devices", category: "Healthcare", image: "⚕️" },
-    { title: "Drone Components", category: "Aerospace", image: "🚁" },
-    { title: "Custom Jewelry", category: "Fashion", image: "💎" }
-  ];
-
-  const [models, setModels] = useState<{ uid?: string; id?: string; name?: string; embedUrl?: string; viewerUrl?: string }[]>([]);
-  const [active, setActive] = useState<any | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [models, setModels] = useState<SketchfabModel[]>([]);
+  const [activeModel, setActiveModel] = useState<SketchfabModel | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const loadModels = useCallback(async (refresh = false) => {
     setLoading(true);
+    setError(null);
     try {
-      const url = `/api/models?count=6${refresh ? '&refresh=1' : ''}`;
+      const url = `/api/models?count=9${refresh ? '&refresh=1' : ''}`;
       const resp = await fetch(url);
 
       if (!resp.ok) {
-        console.error('Backend error:', resp.status);
-        return;
+        throw new Error(`Backend error: ${resp.status}`);
       }
+      
       const body = await resp.json();
-      const items = body?.models ?? body?.data ?? body ?? [];
-      console.log('Loaded models:', items); // 调试信息
+      const items = body?.results ?? body?.models ?? body?.data ?? body ?? [];
+      
       if (Array.isArray(items)) {
         setModels(items);
+      } else {
+        throw new Error("Invalid data format received from server.");
       }
-    } catch (err) {
+    } catch (err: any) {
+      setError(err.message);
       console.error('Failed to load models', err);
     } finally {
       setLoading(false);
@@ -42,81 +51,70 @@ const Gallery = () => {
     loadModels();
   }, [loadModels]);
 
+
+  const SkeletonCard = () => (
+    <div className="group relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 animate-pulse">
+      <div className="aspect-square bg-gray-700"></div>
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent">
+        <div className="absolute bottom-0 left-0 right-0 p-6">
+          <div className="h-6 bg-gray-700 rounded w-3/4 mb-2"></div>
+          <div className="h-4 bg-gray-700 rounded w-1/2"></div>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
-    <section className="py-16 bg-black text-white">
+    <section id="gallery" className="py-16 bg-black text-white">
       <div className="max-w-7xl mx-auto px-6">
         <div className="text-center mb-12">
-          <h2 className="text-4xl font-bold mb-4" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-            <span className="text-white">Our Gallery</span>
+          <h2 className="text-4xl font-bold mb-4 font-space-grotesk">
+            Our Gallery
           </h2>
-          <p className="text-gray-400 text-lg font-light" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
+          <p className="text-gray-400 text-lg font-light font-space-grotesk">
             Discover the precision and quality of our 3D printing services
           </p>
         </div>
 
+        {/* 条件渲染：加载、错误、成功 */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {galleryItems.map((item, index) => (
-            <div
-              key={index}
-              className="group relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 hover:border-cyan-400/50 transition-all duration-300 transform hover:scale-105"
-            >
-              <div className="aspect-square flex items-center justify-center text-6xl">
-                {item.image}
-              </div>
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                <div className="absolute bottom-0 left-0 right-0 p-6">
-                  <h3 className="text-xl font-bold text-white mb-2" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-                    {item.title}
-                  </h3>
-                  <span
-                    className="px-3 py-1 bg-cyan-500/20 text-cyan-400 text-sm rounded-full border border-cyan-400/30"
-                    style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-                  >
-                    {item.category}
-                  </span>
-                </div>
-              </div>
-            </div>
-          ))}
-
-          {models.length > 0 && models.map((m, i) => (
-            <div
-              key={m.uid ?? m.id ?? m.name ?? i}
-              className="group relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 hover:border-cyan-400/50 transition-all duration-300 transform hover:scale-105"
-            >
+          {loading ? (
+            Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)
+          ) : error ? (
+            <p className="col-span-3 text-center text-red-500 mt-4">Error: {error}</p>
+          ) : (
+            models.map((model) => (
+              // 👇 使用你的 ModelCard 组件来渲染数据
               <ModelCard
-                model={m}
-                onOpen={setActive}
+                key={model.uid}
+                model={model}
+                onOpen={() => setActiveModel(model)}
               />
-            </div>
-          ))}
+            ))
+          )}
         </div>
-
-        {/* 调试信息 */}
-        {loading && <p className="text-center text-gray-400 mt-4">Loading models...</p>}
-        {!loading && models.length === 0 && (
-          <p className="text-center text-gray-400 mt-4">No models loaded from API. Check console for errors.</p>
-        )}
       </div>
 
-      {active && (
+      {/* 模态框 */}
+      {activeModel && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70"
-          onClick={() => setActive(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80"
+          onClick={() => setActiveModel(null)}
         >
           <div
-            className="w-[90vw] max-w-5xl bg-black p-4"
+            className="w-[90vw] max-w-5xl bg-gray-900 border border-gray-700 rounded-xl p-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex justify-end mb-2">
-              <button className="text-white" onClick={() => setActive(null)}>
-                Close
+            <div className="flex justify-between items-center mb-2">
+              <h3 className="text-lg font-bold text-white font-space-grotesk truncate">{activeModel.name}</h3>
+              <button className="text-gray-400 hover:text-white text-2xl" onClick={() => setActiveModel(null)}>
+                &times;
               </button>
             </div>
-
-            <div className="aspect-video">
+            <div className="aspect-video bg-black rounded-lg overflow-hidden">
               <iframe
-                src={active.embedUrl}
+                title={activeModel.name}
+                src={activeModel.embedUrl}
                 frameBorder="0"
                 allow="autoplay; fullscreen; vr"
                 className="w-full h-full"
@@ -124,12 +122,12 @@ const Gallery = () => {
               />
             </div>
             <div className="mt-2 text-sm text-gray-400">
-              Embedded from{" "}
+              Model from{" "}
               <a
-                href={active.viewerUrl}
+                href={activeModel.viewerUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-cyan-400"
+                className="text-cyan-400 hover:underline"
               >
                 Sketchfab
               </a>
