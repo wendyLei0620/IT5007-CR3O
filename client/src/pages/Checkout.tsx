@@ -54,7 +54,7 @@ const Checkout: React.FC = () => {
           {/* Left Column - Shopping Cart & Coupon */}
           <div className="space-y-6 font-space-grotesk">
             {/* Shopping Cart */}
-            <div className="bg-gray-900 rounded-xl p-6 shadow-lg border border-gray-800">
+            <div className="gradient-card">
               <h2 className="text-xl font-semibold text-white mb-2">Shopping Cart</h2>
               <p className="text-sm text-gray-400 mb-6">You have {items.length} items in your cart</p>
               
@@ -127,7 +127,7 @@ const Checkout: React.FC = () => {
             </div>
 
             {/* Coupon Code */}
-            <div className="bg-gray-900 rounded-xl p-6 shadow-lg border border-gray-800">
+            <div className="gradient-card">
               <h3 className="font-semibold text-white mb-1">Coupon Code</h3>
               <p className="text-sm text-gray-400 mb-4">Enter code to get discount instantly</p>
               <div className="flex gap-2">
@@ -136,7 +136,7 @@ const Checkout: React.FC = () => {
                   placeholder="Coupon code"
                   value={couponCode}
                   onChange={(e) => setCouponCode(e.target.value)}
-                  className="flex-1 px-4 py-2 bg-gray-800 border border-gray-700 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                  className="flex-1 gradient-input"
                 />
                 <button
                   onClick={applyCoupon}
@@ -151,10 +151,10 @@ const Checkout: React.FC = () => {
           {/* Right Column - Form Sections */}
           <div className="lg:col-span-2 space-y-6 font-space-grotesk">
             {/* Personal Details */}
-            <div className="bg-gray-900 rounded-xl shadow-lg border border-gray-800 overflow-hidden">
+            <div className="gradient-card overflow-hidden p-0">
               <button
                 onClick={() => setPersonalOpen(!personalOpen)}
-                className="w-full px-6 py-4 flex items-center justify-between hover:bg-gray-800 transition-colors"
+                className="w-full px-6 py-4 flex items-center justify-between hover:bg-gray-800/50 transition-colors"
               >
                 <h2 className="text-lg font-semibold text-white">Your Personal Details</h2>
                 <ChevronDown
@@ -176,7 +176,7 @@ const Checkout: React.FC = () => {
                         placeholder="First Name"
                         value={firstName}
                         onChange={(e) => setFirstName(e.target.value)}
-                        className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                        className="gradient-input"
                       />
                     </div>
                     <div>
@@ -188,7 +188,7 @@ const Checkout: React.FC = () => {
                         placeholder="Phone Number"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
-                        className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                        className="gradient-input"
                       />
                     </div>
                   </div>
@@ -203,7 +203,7 @@ const Checkout: React.FC = () => {
                         placeholder="Email Address"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                        className="gradient-input"
                       />
                     </div>
                     <div>
@@ -215,7 +215,7 @@ const Checkout: React.FC = () => {
                         placeholder="Enter your address"
                         value={mailingAddress}
                         onChange={(e) => setMailingAddress(e.target.value)}
-                        className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                        className="gradient-input"
                       />
                     </div>
                   </div>
@@ -230,7 +230,7 @@ const Checkout: React.FC = () => {
                         placeholder="Country"
                         value={country}
                         onChange={(e) => setCountry(e.target.value)}
-                        className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                        className="gradient-input"
                       />
                     </div>
                     <div>
@@ -242,7 +242,7 @@ const Checkout: React.FC = () => {
                         placeholder="City"
                         value={city}
                         onChange={(e) => setCity(e.target.value)}
-                        className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                        className="gradient-input"
                       />
                     </div>
                     <div>
@@ -254,7 +254,7 @@ const Checkout: React.FC = () => {
                         placeholder="Post Code"
                         value={postCode}
                         onChange={(e) => setPostCode(e.target.value)}
-                        className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 text-white placeholder-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                        className="gradient-input"
                       />
                     </div>
                   </div>
@@ -284,37 +284,11 @@ const Checkout: React.FC = () => {
               )}
             </div>
 
-            {/* Shipping Address */}
-            <div className="bg-gray-900 rounded-xl shadow-lg border border-gray-800 overflow-hidden">
-              <button
-                onClick={() => setShippingOpen(!shippingOpen)}
-                className="w-full px-6 py-4 flex items-center justify-between hover:bg-gray-800 transition-colors"
-              >
-                <h2 className="text-lg font-semibold text-white">Shipping Address</h2>
-                <ChevronDown
-                  className={`w-5 h-5 text-gray-400 transition-transform ${
-                    shippingOpen ? 'transform rotate-180' : ''
-                  }`}
-                />
-              </button>
-              
-              {shippingOpen && (
-                <div className="px-6 pb-6">
-                  <p className="text-sm text-gray-400 mb-4">
-                    {sameAddress 
-                      ? 'Using the same address as personal details.'
-                      : 'Please enter your shipping address.'}
-                  </p>
-                  {/* Add shipping address fields here if needed */}
-                </div>
-              )}
-            </div>
-
             {/* Payment Info */}
-            <div className="bg-gray-900 rounded-xl shadow-lg border border-gray-800 overflow-hidden">
+            <div className="gradient-card overflow-hidden p-0">
               <button
                 onClick={() => setPaymentOpen(!paymentOpen)}
-                className="w-full px-6 py-4 flex items-center justify-between hover:bg-gray-800 transition-colors"
+                className="w-full px-6 py-4 flex items-center justify-between hover:bg-gray-800/50 transition-colors"
               >
                 <h2 className="text-lg font-semibold text-white">Payment Info</h2>
                 <ChevronDown

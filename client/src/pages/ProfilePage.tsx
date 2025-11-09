@@ -126,32 +126,32 @@ const ProfilePage: React.FC = () => {
           <h1 className="text-4xl font-bold text-white mb-8">My Profile</h1>
 
           {/* 设置面板 */}
-          <div className="bg-white/95 backdrop-blur-md rounded-lg shadow-lg overflow-hidden">
-            <div className="flex">
+          <div className="gradient-card overflow-hidden p-0">
+            <div className="flex h-full">
               {/* 左侧边栏 */}
-              <nav className="w-64 bg-white border-r border-white/20">
+              <nav className="w-64 bg-gray-900 border-r border-gray-700">
                 <ul>
                   <li
                     onClick={() => setActiveTab('profile')}
                     className={`flex items-center gap-3 px-6 py-4 cursor-pointer border-l-4 ${
                       activeTab === 'profile'
-                        ? 'border-gray-500 bg-gray-100'
-                        : 'border-transparent hover:bg-gray-50'
+                        ? 'border-cyan-400 bg-gray-700'
+                        : 'border-transparent hover:bg-gray-700/50'
                     }`}
                   >
-                    <div className="w-4 h-4 bg-black"></div>
-                    <span className="text-gray-900">Profile</span>
+                    <div className="w-4 h-4 bg-cyan-400"></div>
+                    <span className="text-gray-100">Profile</span>
                   </li>
                   <li
                     onClick={() => setActiveTab('account')}
                     className={`flex items-center gap-3 px-6 py-4 cursor-pointer border-l-4 ${
                       activeTab === 'account'
-                        ? 'border-gray-500 bg-gray-100'
-                        : 'border-transparent hover:bg-gray-50'
+                        ? 'border-cyan-400 bg-gray-700'
+                        : 'border-transparent hover:bg-gray-700/50'
                     }`}
                   >
-                    <div className="w-4 h-4 bg-black"></div>
-                    <span className="text-gray-900">Account Info</span>
+                    <div className="w-4 h-4 bg-cyan-400"></div>
+                    <span className="text-gray-100">Account Info</span>
                   </li>
                   <li
                     onClick={() => setActiveTab('address')}
@@ -311,8 +311,8 @@ const ProfilePage: React.FC = () => {
                 {activeTab === 'address' && (
                   <div className="p-8 border-b border-gray-200">
                     <div className="mb-8">
-                      <h2 className="text-2xl font-bold text-gray-900 mb-2">Shipping Address</h2>
-                      <p className="text-sm text-gray-500">
+                      <h2 className="text-2xl font-bold text-white mb-2">Shipping Address</h2>
+                      <p className="text-sm text-gray-400">
                         Where should we send your printed models?
                       </p>
                     </div>
@@ -364,8 +364,8 @@ const ProfilePage: React.FC = () => {
                 {activeTab === 'orders' && (
                   <div className="p-8 border-b border-gray-200">
                     <div className="mb-8">
-                      <h2 className="text-2xl font-bold text-gray-900 mb-2">Order History</h2>
-                      <p className="text-sm text-gray-500">
+                      <h2 className="text-2xl font-bold text-white mb-2">Order History</h2>
+                      <p className="text-sm text-gray-400">
                         Track your 3D printing orders
                       </p>
                     </div>
@@ -404,8 +404,8 @@ const ProfilePage: React.FC = () => {
                 {activeTab === 'preferences' && (
                   <div className="p-8 border-b border-gray-200">
                     <div className="mb-8">
-                      <h2 className="text-2xl font-bold text-gray-900 mb-2">Print Preferences</h2>
-                      <p className="text-sm text-gray-500">
+                      <h2 className="text-2xl font-bold text-white mb-2">Print Preferences</h2>
+                      <p className="text-sm text-gray-400">
                         Set your default printing options
                       </p>
                     </div>
@@ -460,8 +460,8 @@ const ProfilePage: React.FC = () => {
                 {activeTab === 'payment' && (
                   <div className="p-8 border-b border-gray-200">
                     <div className="mb-8">
-                      <h2 className="text-2xl font-bold text-gray-900 mb-2">Payment Methods</h2>
-                      <p className="text-sm text-gray-500">
+                      <h2 className="text-2xl font-bold text-white mb-2">Payment Methods</h2>
+                      <p className="text-sm text-gray-400">
                         Manage your payment options
                       </p>
                     </div>

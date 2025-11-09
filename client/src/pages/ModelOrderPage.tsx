@@ -227,7 +227,7 @@ const ModelOrderPage: React.FC = () => {
           <h1 className="text-3xl font-bold mb-4">3D Print Your Model</h1>
 
           <div className="grid md:grid-cols-3 gap-6 h-[calc(100%-4rem)]">
-            <div className="md:col-span-2 bg-gray-900 rounded-lg p-6 border border-gray-800 flex flex-col h-full">
+            <div className="md:col-span-2 gradient-card flex flex-col h-full">
               <h2 className="text-xl font-semibold mb-4">Model Preview</h2>
 
               {!modelLoaded ? (
@@ -251,7 +251,7 @@ const ModelOrderPage: React.FC = () => {
               )}
             </div>
 
-            <div className="md:col-span-1 bg-gray-900 rounded-lg p-6 border border-gray-800 flex flex-col h-full overflow-hidden">
+            <div className="md:col-span-1 gradient-card flex flex-col h-full overflow-hidden">
               <h2 className="text-xl font-semibold mb-4">Order Details</h2>
 
               {error && <div className="mb-4 bg-red-900/50 border border-red-700 text-red-300 px-4 py-3 rounded-lg text-sm">{error}</div>}

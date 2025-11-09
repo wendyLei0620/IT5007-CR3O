@@ -151,4 +151,153 @@ body::-webkit-scrollbar {
     min-height: 100vh;
     position: relative;
   }
+
+  /* 渐变边框卡片样式 */
+  .gradient-card {
+    background: linear-gradient(#212121, #212121) padding-box,
+                linear-gradient(145deg, transparent 35%, #ffffff, #0bacec) border-box;
+    border: 2px solid transparent;
+    border-radius: 16px;
+    color: white;
+  }
+
+  /* 默认 padding（可被 p-0, p-6 等覆盖） */
+  .gradient-card:not([class*='p-']) {
+    padding: 32px 24px;
+  }
+
+  /* 输入框样式 */
+  .gradient-input {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 8px;
+    color: #fff;
+    background-color: transparent;
+    border: 1px solid #414141;
+    font-family: inherit;
+  }
+
+  .gradient-input:focus {
+    outline: none;
+    border-color: #e81cff;
+  }
+
+  .gradient-input::placeholder {
+    opacity: 0.5;
+    color: #717171;
+  }
+
+  /* 文本域样式 */
+  .gradient-textarea {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 8px;
+    resize: none;
+    color: #fff;
+    border: 1px solid #414141;
+    background-color: transparent;
+    font-family: inherit;
+  }
+
+  .gradient-textarea:focus {
+    outline: none;
+    border-color: #e81cff;
+  }
+
+  /* 按钮样式 */
+  .gradient-button {
+    font-family: inherit;
+    color: #717171;
+    font-weight: 600;
+    background: #313131;
+    border: 1px solid #414141;
+    padding: 12px 16px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.2s;
+  }
+
+  .gradient-button:hover {
+    background-color: #fff;
+    border-color: #fff;
+    color: #000;
+  }
+
+  .gradient-button:active {
+    transform: scale(0.95);
+  }
+
+  /* 标签样式 */
+  .gradient-label {
+    display: block;
+    margin-bottom: 5px;
+    color: #717171;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+  }
+
+  /* ProfilePage 暗色主题覆盖 - 仅右侧内容区 */
+  .gradient-card .flex-1 {
+    background-color: #1a1a1a !important;
+  }
+
+  /* 强制所有文本为白色 */
+  .gradient-card .flex-1,
+  .gradient-card .flex-1 div,
+  .gradient-card .flex-1 p,
+  .gradient-card .flex-1 h1,
+  .gradient-card .flex-1 h2,
+  .gradient-card .flex-1 h3,
+  .gradient-card .flex-1 h4,
+  .gradient-card .flex-1 h5,
+  .gradient-card .flex-1 h6,
+  .gradient-card .flex-1 span,
+  .gradient-card .flex-1 label {
+    color: #ffffff !important;
+    background-color: transparent !important;
+  }
+
+  .gradient-card .flex-1 .text-gray-900,
+  .gradient-card .flex-1 .text-gray-800,
+  .gradient-card .flex-1 .text-gray-700,
+  .gradient-card .flex-1 .text-black {
+    color: #ffffff !important;
+  }
+
+  .gradient-card .flex-1 .text-gray-500,
+  .gradient-card .flex-1 .text-gray-400,
+  .gradient-card .flex-1 .text-gray-300 {
+    color: #9ca3af !important;
+  }
+
+  /* 背景颜色强制为暗色 */
+  .gradient-card .flex-1 .bg-white,
+  .gradient-card .flex-1 .bg-gray-50,
+  .gradient-card .flex-1 .bg-blue-50 {
+    background-color: #212121 !important;
+  }
+
+  /* 输入框样式 */
+  .gradient-card .flex-1 input,
+  .gradient-card .flex-1 textarea,
+  .gradient-card .flex-1 select {
+    background-color: #212121 !important;
+    color: #ffffff !important;
+    border-color: #414141 !important;
+  }
+
+  .gradient-card .flex-1 input::placeholder,
+  .gradient-card .flex-1 textarea::placeholder {
+    color: #717171 !important;
+  }
+
+  /* 边框颜色 */
+  .gradient-card .flex-1 .border-gray-200,
+  .gradient-card .flex-1 .border-gray-300,
+  .gradient-card .flex-1 .border-gray-100 {
+    border-color: #414141 !important;
+  }
+
+
 }
