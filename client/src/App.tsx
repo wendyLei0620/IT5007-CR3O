@@ -1,11 +1,20 @@
 
-import ModelOrderPage from './pages/ModelOrderPage';
+//test model order page
 
-function App() {
-  return <ModelOrderPage />;
+// import ModelOrderPage from './pages/ModelOrderPage';
+
+// function App() {
+//   return <ModelOrderPage />;
+// }
+
+// export default App;
+
+//test user profile page
+import ProfilePage from './pages/ProfilePage';
+
+export default function App() {
+  return <ProfilePage />;
 }
-
-export default App;
 
 // import { useState } from 'react';
 // import { Routes, Route } from 'react-router-dom';
@@ -24,6 +33,7 @@ export default App;
 // import { CartProvider } from './context/CartContext';
 // import Checkout from './pages/Checkout';
 // import CartDrawer from './components/CartDrawer';
+
 
 // function App() {
 //   const [isLoading, setIsLoading] = useState(false); // 初始启用 loading 页面
