@@ -24,7 +24,6 @@ const ProfilePage: React.FC = () => {
   const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(false); // 改成 false，直接跳过 loading
-  const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState('profile');
 
   useEffect(() => {
@@ -49,7 +48,7 @@ const ProfilePage: React.FC = () => {
       .catch(() => {
         const local = JSON.parse(localStorage.getItem('profile_demo') ?? 'null');
         if (local) setUser(local);
-        else setError('Unable to load profile.');
+        // else setError('Unable to load profile.');
       })
       .finally(() => setLoading(false));
     */
@@ -62,7 +61,6 @@ const ProfilePage: React.FC = () => {
   };
 
   if (loading) return <div className="p-8 text-white">Loading profile...</div>;
-  if (error) return <div className="p-8 text-red-500">{error}</div>;
   if (!user) return <div className="p-8 text-white">No profile found.</div>;
 
   return (

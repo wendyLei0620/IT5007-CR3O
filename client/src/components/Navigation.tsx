@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { ShoppingCart, Upload, LogOut } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 
+
 const navItems = [
   { label: "Home", href: "#home" },
   { label: "Gallery", href: "#gallery" },
@@ -79,9 +80,10 @@ const Navigation = ({ onOpenCart }: { onOpenCart?: () => void }) => {
         <div className="h-16 grid grid-cols-3 items-center">
           {/* Left: Logo */}
           <div className="flex items-center">
-            <a href="#" className="text-3xl font-zen-dots text-white hover:text-cyan-400 transition-colors pl-0 lg:pl-8">
-              CR3O
-            </a>
+            <Link to="/" className="flex items-center gap-2 text-3xl font-zen-dots text-white hover:text-cyan-400 transition-colors pl-0 lg:pl-8">
+              <img src="/new_logo.svg" alt="CR3O logo" className="w-16 h-16 object-contain" />
+              <span>CR3O</span>
+            </Link>
           </div>
           
           {/* Center: Navigation Links */}
@@ -99,15 +101,6 @@ const Navigation = ({ onOpenCart }: { onOpenCart?: () => void }) => {
 
           {/* Right: Menu, Cart & Sign In */}
           <div className="flex items-center justify-end space-x-6 pr-0 lg:pr-8">
-            {/* Upload Model button */}
-            <button
-              onClick={() => navigate('/upload')}
-              className="hidden md:flex items-center gap-2 px-5 py-2 bg-cyan-600 text-white font-zen-dots text-sm uppercase rounded-full hover:bg-cyan-700 transition-colors"
-              title="Upload 3D Model"
-            >
-              <Upload className="w-4 h-4" />
-              Upload
-            </button>
 
             {/* Sign in button OR User Avatar */}
             {user ? (

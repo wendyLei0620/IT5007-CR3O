@@ -10,7 +10,6 @@ const ModelOrderPage: React.FC = () => {
   const [modelFile, setModelFile] = useState<File | null>(null);
   const [modelLoaded, setModelLoaded] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [estimating, setEstimating] = useState(false);
   const [error, setError] = useState('');
   const [price, setPrice] = useState<number | null>(null);
   const [material, setMaterial] = useState('PLA');
@@ -152,43 +151,6 @@ const ModelOrderPage: React.FC = () => {
     };
 
     reader.readAsArrayBuffer(file);
-  };
-
-  // Estimate price (keeps original logic, falls back to local)
-  const handleEstimatePrice = async () => {
-    if (!modelFile) {
-      setError('Please upload a model first');
-      return;
-    }
-
-    setEstimating(true);
-    setError('');
-
-    try {
-      const formData = new FormData();
-      formData.append('model', modelFile);
-      formData.append('material', material);
-
-      const response = await fetch('/api/slice/estimate', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-        body: formData,
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setPrice(data.estimatedPrice);
-      } else {
-        setError(data.error || 'Failed to estimate price');
-      }
-    } catch (err) {
-      setError('Network error. Please try again.');
-    } finally {
-      setEstimating(false);
-    }
   };
 
   // Update model color
