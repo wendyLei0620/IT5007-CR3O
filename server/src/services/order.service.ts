@@ -35,8 +35,8 @@ export async function createOrderFromCart(userId: string, address: any) {
     });
 
     // TODO: apply discounts, taxes, shipping fees from redis or config
-    const shippingFee = 0;
-    const tax = 0;
+    const shippingFee = 10;
+    const tax = subTotal * 0.09; // Example: 9% tax
     const totalPrice = subTotal + shippingFee + tax;
 
     const order = new Order({
