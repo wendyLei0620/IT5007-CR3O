@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import ColorBends from '../components/ColorBends';
 
 interface User {
   id?: string;
@@ -67,21 +66,10 @@ const ProfilePage: React.FC = () => {
   if (!user) return <div className="p-8 text-white">No profile found.</div>;
 
   return (
-  <div className="min-h-screen relative" style={{ background: 'transparent' }}>
-    {/* 背景层 */}
-    <div className="fixed inset-0 -z-20">
-      <ColorBends
-        style={{ width: '100vw', height: '100vh' }}
-        colors={["#ff5c7a", "#8a5cff", "#00ffd1"]}
-        rotation={30}
-        speed={0.3}
-        scale={1.2}
-        frequency={1.4}
-        warpStrength={1.2}
-        mouseInfluence={0.8}
-        parallax={0.6}
-        noise={0.08}
-      />
+  <div className="min-h-screen relative bg-black">
+    {/* 背景层 - 固定定位，铺满全屏 */}
+    <div className="fixed inset-0 w-full h-full">
+
     </div>
 
       {/* 顶部导航栏 */}
