@@ -2,6 +2,16 @@ import { Document, Schema, model } from 'mongoose';
 import bcrypt from 'bcryptjs';
 
 import {ROLES, EMAIL_PROVIDERS} from '../constants/index.js';
+import AddressSchema from './address.model.js';
+
+export interface IAddress {
+  recipient: string;
+  phone: string;
+  country: string;
+  city: string;
+  detail: string;
+  postalCode: string;
+}
 
 export interface IUserData {
   email: string;
@@ -13,6 +23,7 @@ export interface IUserData {
   emailProvider?: typeof EMAIL_PROVIDERS[keyof typeof EMAIL_PROVIDERS];
   isEmailVerified: boolean;
   isPhoneVerified: boolean;
+  addresses?: IAddress[];
   createdAt: Date;
   updatedAt: Date;
   emailVerificationToken?: string;
@@ -59,6 +70,7 @@ const UserSchema = new Schema<IUser>(
     isPhoneVerified: { type: Boolean, default: false },
     emailVerificationToken: { type: String },
     emailVerificationTokenExpires: { type: Date },
+    addresses: [AddressSchema]  // Array of embedded addresses
   },
   { 
     timestamps: true,
