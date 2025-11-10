@@ -12,7 +12,9 @@ import { Material } from '../models/product.model.js';
  */
 export async function addToCartController(req: Request, res: Response) {
   const userId = req.user?.id; // get userId from JWT
-  const { name, material, color, price, quantity } = req.body;
+  const { name, material, color, price, quantity, gcodeLocalName } = req.body;
+
+  // upload local .gcode file to aws s3
 
   // decode image
   // upload to AWS S3 or similar service to get imageUrl
@@ -22,6 +24,13 @@ export async function addToCartController(req: Request, res: Response) {
        ok: false, error: 'Missing userId or required product fields (name, material, color, price)' 
       });
   }
+
+  // if (!gcodeLocalName || !screenshotFile) {
+  //   return res.status(400).json({
+  //     ok: false, 
+  //     error: 'Missing gcodeLocalPath or screenshot file'
+  //   });
+  // }
 
   // Validate price
   if (typeof price !== 'number' || price < 0) {

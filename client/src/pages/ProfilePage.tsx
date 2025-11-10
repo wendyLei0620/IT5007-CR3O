@@ -64,60 +64,9 @@ const ProfilePage: React.FC = () => {
   if (!user) return <div className="p-8 text-white">No profile found.</div>;
 
   return (
-  <div className="min-h-screen relative bg-black">
+  <div className="min-h-screen relative gradient-card text-white">
     {/* 背景层 - 固定定位，铺满全屏 */}
-    <div className="fixed inset-0 w-full h-full">
-
-    </div>
-
-      {/* 顶部导航栏 */}
-      <header className="relative z-10 border-b border-gray-800/30">
-        <div className="max-w-7xl mx-auto px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-8">
-              <div className="w-10 h-10 bg-white rounded-full"></div>
-              <nav className="flex gap-4">
-                <button 
-                  onClick={() => alert('Navigate to Home')}
-                  className="px-4 py-2 text-white hover:bg-gray-800 rounded"
-                >
-                  Home
-                </button>
-                <button 
-                  onClick={() => alert('Navigate to Upload')}
-                  className="px-4 py-2 text-white hover:bg-gray-800 rounded"
-                >
-                  Upload Model
-                </button>
-                <button 
-                  onClick={() => alert('Navigate to Orders')}
-                  className="px-4 py-2 text-white hover:bg-gray-800 rounded"
-                >
-                  My Orders
-                </button>
-                <button 
-                  className="px-4 py-2 bg-gray-800 text-white rounded hover:bg-gray-700"
-                >
-                  Profile
-                </button>
-              </nav>
-            </div>
-            <div className="flex items-center gap-4">
-              <input
-                type="text"
-                placeholder="Search models..."
-                className="px-4 py-2 bg-gray-800 text-white rounded border-none outline-none"
-              />
-              <img 
-                src={user.avatarUrl}
-                alt="avatar"
-                className="w-8 h-8 bg-white rounded-full cursor-pointer"
-                onClick={() => setActiveTab('profile')}
-              />
-            </div>
-          </div>
-        </div>
-      </header>
+    <div className="fixed inset-0 w-full h-full"></div>
 
       {/* 主内容区 */}
       <div className="relative z-10 pt-16 pb-8">
@@ -126,32 +75,32 @@ const ProfilePage: React.FC = () => {
           <h1 className="text-4xl font-bold text-white mb-8">My Profile</h1>
 
           {/* 设置面板 */}
-          <div className="bg-white/95 backdrop-blur-md rounded-lg shadow-lg overflow-hidden">
-            <div className="flex">
+      <div className="gradient-card overflow-hidden p-0 text-white">
+            <div className="flex h-full">
               {/* 左侧边栏 */}
-              <nav className="w-64 bg-white border-r border-white/20">
+              <nav className="w-64 bg-[#212121] border-r border-gray-700">
                 <ul>
                   <li
                     onClick={() => setActiveTab('profile')}
                     className={`flex items-center gap-3 px-6 py-4 cursor-pointer border-l-4 ${
                       activeTab === 'profile'
-                        ? 'border-gray-500 bg-gray-100'
-                        : 'border-transparent hover:bg-gray-50'
+                        ? 'border-cyan-400 bg-gray-700'
+                        : 'border-transparent hover:bg-gray-700/50'
                     }`}
                   >
-                    <div className="w-4 h-4 bg-black"></div>
-                    <span className="text-gray-900">Profile</span>
+                    <div className="w-4 h-4 bg-cyan-400"></div>
+                    <span className="text-white">Profile</span>
                   </li>
                   <li
                     onClick={() => setActiveTab('account')}
                     className={`flex items-center gap-3 px-6 py-4 cursor-pointer border-l-4 ${
                       activeTab === 'account'
-                        ? 'border-gray-500 bg-gray-100'
-                        : 'border-transparent hover:bg-gray-50'
+                        ? 'border-cyan-400 bg-gray-700'
+                        : 'border-transparent hover:bg-gray-700/50'
                     }`}
                   >
-                    <div className="w-4 h-4 bg-black"></div>
-                    <span className="text-gray-900">Account Info</span>
+                    <div className="w-4 h-4 bg-cyan-400"></div>
+                    <span className="text-white">Account Info</span>
                   </li>
                   <li
                     onClick={() => setActiveTab('address')}
@@ -162,7 +111,7 @@ const ProfilePage: React.FC = () => {
                     }`}
                   >
                     <div className="w-4 h-4 bg-black rounded-full"></div>
-                    <span className="text-gray-900">Shipping Address</span>
+                    <span className="text-white">Shipping Address</span>
                   </li>
                   <li
                     onClick={() => setActiveTab('orders')}
@@ -173,7 +122,7 @@ const ProfilePage: React.FC = () => {
                     }`}
                   >
                     <div className="w-4 h-4 bg-black rounded-full"></div>
-                    <span className="text-gray-900">Order History</span>
+                    <span className="text-white">Order History</span>
                   </li>
                   <li
                     onClick={() => setActiveTab('preferences')}
@@ -184,7 +133,7 @@ const ProfilePage: React.FC = () => {
                     }`}
                   >
                     <div className="w-4 h-4 bg-black"></div>
-                    <span className="text-gray-900">Print Preferences</span>
+                    <span className="text-white">Print Preferences</span>
                   </li>
                   <li
                     onClick={() => setActiveTab('payment')}
@@ -195,19 +144,19 @@ const ProfilePage: React.FC = () => {
                     }`}
                   >
                     <div className="w-4 h-4 bg-black rounded-full"></div>
-                    <span className="text-gray-900">Payment Methods</span>
+                    <span className="text-white">Payment Methods</span>
                   </li>
                 </ul>
               </nav>
 
               {/* 右侧内容 */}
-              <div className="flex-1">
+              <div className="flex-1 text-white">
                 {/* Profile Tab */}
                 {activeTab === 'profile' && (
                   <div className="p-8 border-b border-gray-200">
                     <div className="mb-8">
-                      <h2 className="text-2xl font-bold text-gray-900 mb-2">Profile</h2>
-                      <p className="text-sm text-gray-500">
+                      <h2 className="text-2xl font-bold text-white mb-2">Profile</h2>
+                      <p className="text-sm text-gray-400">
                         Manage your personal information and avatar
                       </p>
                     </div>
@@ -215,31 +164,31 @@ const ProfilePage: React.FC = () => {
                     <div className="flex gap-8 mb-8">
                       <div className="flex-1 space-y-6">
                         <div>
-                          <label className="block text-sm font-medium text-gray-900 mb-2">
+                          <label className="block text-sm font-medium text-white mb-2">
                             Display Name
                           </label>
                           <input
                             type="text"
                             defaultValue={user.name}
-                            className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-400"
+                            className="w-full px-4 py-2 gradient-input rounded"
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-gray-900 mb-2">
+                          <label className="block text-sm font-medium text-white mb-2">
                             Bio
                           </label>
                           <textarea
                             rows={4}
                             placeholder="Tell us about yourself..."
-                            className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-400"
+                            className="w-full px-4 py-2 gradient-textarea rounded"
                           />
-                          <p className="text-sm text-gray-500 mt-1">
+                          <p className="text-sm text-gray-400 mt-1">
                             Brief description for your profile
                           </p>
                         </div>
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-900 mb-2">
+                        <label className="block text-sm font-medium text-white mb-2">
                           Avatar
                         </label>
                         <img
@@ -256,51 +205,51 @@ const ProfilePage: React.FC = () => {
                 {activeTab === 'account' && (
                   <div className="p-8 border-b border-gray-200">
                     <div className="mb-8">
-                      <h2 className="text-2xl font-bold text-gray-900 mb-2">Account Information</h2>
-                      <p className="text-sm text-gray-500">
+                      <h2 className="text-2xl font-bold text-white mb-2">Account Information</h2>
+                      <p className="text-sm text-gray-400">
                         Update your account details and password
                       </p>
                     </div>
 
                     <div className="grid grid-cols-2 gap-6">
                       <div>
-                        <label className="block text-sm font-medium text-gray-900 mb-2">
+                        <label className="block text-sm font-medium text-white mb-2">
                           Full Name
                         </label>
                         <input
                           type="text"
                           defaultValue={user.name}
-                          className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-400"
+                          className="w-full px-4 py-2 gradient-input rounded"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-900 mb-2">
+                        <label className="block text-sm font-medium text-white mb-2">
                           Email Address
                         </label>
                         <input
                           type="email"
                           defaultValue={user.email}
-                          className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-400"
+                          className="w-full px-4 py-2 gradient-input rounded"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-900 mb-2">
+                        <label className="block text-sm font-medium text-white mb-2">
                           Phone Number
                         </label>
                         <input
                           type="tel"
                           placeholder="+65 1234 5678"
-                          className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-400"
+                          className="w-full px-4 py-2 gradient-input rounded"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-900 mb-2">
+                        <label className="block text-sm font-medium text-white mb-2">
                           Change Password
                         </label>
                         <input
                           type="password"
                           placeholder="Enter new password"
-                          className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-400"
+                          className="w-full px-4 py-2 gradient-input rounded"
                         />
                       </div>
                     </div>
@@ -311,49 +260,49 @@ const ProfilePage: React.FC = () => {
                 {activeTab === 'address' && (
                   <div className="p-8 border-b border-gray-200">
                     <div className="mb-8">
-                      <h2 className="text-2xl font-bold text-gray-900 mb-2">Shipping Address</h2>
-                      <p className="text-sm text-gray-500">
+                      <h2 className="text-2xl font-bold text-white mb-2">Shipping Address</h2>
+                      <p className="text-sm text-gray-400">
                         Where should we send your printed models?
                       </p>
                     </div>
 
                     <div className="grid grid-cols-2 gap-6">
                       <div className="col-span-2">
-                        <label className="block text-sm font-medium text-gray-900 mb-2">
+                        <label className="block text-sm font-medium text-white mb-2">
                           Street Address
                         </label>
                         <input
                           type="text"
                           defaultValue={user.address}
-                          className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-400"
+                          className="w-full px-4 py-2 gradient-input rounded"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-900 mb-2">
+                        <label className="block text-sm font-medium text-white mb-2">
                           City
                         </label>
                         <input
                           type="text"
-                          className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-400"
+                          className="w-full px-4 py-2 gradient-input rounded"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-900 mb-2">
+                        <label className="block text-sm font-medium text-white mb-2">
                           Postal Code
                         </label>
                         <input
                           type="text"
-                          className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-400"
+                          className="w-full px-4 py-2 gradient-input rounded"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-900 mb-2">
+                        <label className="block text-sm font-medium text-white mb-2">
                           Country
                         </label>
                         <input
                           type="text"
                           defaultValue="Singapore"
-                          className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-400"
+                          className="w-full px-4 py-2 gradient-input rounded"
                         />
                       </div>
                     </div>
@@ -364,15 +313,15 @@ const ProfilePage: React.FC = () => {
                 {activeTab === 'orders' && (
                   <div className="p-8 border-b border-gray-200">
                     <div className="mb-8">
-                      <h2 className="text-2xl font-bold text-gray-900 mb-2">Order History</h2>
-                      <p className="text-sm text-gray-500">
+                      <h2 className="text-2xl font-bold text-white mb-2">Order History</h2>
+                      <p className="text-sm text-gray-400">
                         Track your 3D printing orders
                       </p>
                     </div>
 
-                    <table className="w-full text-left border-collapse">
+                    <table className="w-full text-left border-collapse text-white">
                       <thead>
-                        <tr className="bg-gray-100">
+                        <tr className="bg-[#212121]">
                           <th className="p-3 border-b">Order ID</th>
                           <th className="p-3 border-b">Model Name</th>
                           <th className="p-3 border-b">Material</th>
@@ -381,7 +330,7 @@ const ProfilePage: React.FC = () => {
                         </tr>
                       </thead>
                       <tbody>
-                        <tr className="hover:bg-gray-50">
+                        <tr className="hover:bg-[#212121]/80">
                           <td className="p-3 border-b">#00123</td>
                           <td className="p-3 border-b">GearBox_v2.stl</td>
                           <td className="p-3 border-b">PLA</td>
@@ -404,18 +353,18 @@ const ProfilePage: React.FC = () => {
                 {activeTab === 'preferences' && (
                   <div className="p-8 border-b border-gray-200">
                     <div className="mb-8">
-                      <h2 className="text-2xl font-bold text-gray-900 mb-2">Print Preferences</h2>
-                      <p className="text-sm text-gray-500">
+                      <h2 className="text-2xl font-bold text-white mb-2">Print Preferences</h2>
+                      <p className="text-sm text-gray-400">
                         Set your default printing options
                       </p>
                     </div>
 
                     <div className="grid grid-cols-2 gap-6">
                       <div>
-                        <label className="block text-sm font-medium text-gray-900 mb-2">
+                        <label className="block text-sm font-medium text-white mb-2">
                           Preferred Material
                         </label>
-                        <select className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-400">
+                        <select className="w-full px-4 py-2 gradient-input rounded">
                           <option value="PLA">PLA</option>
                           <option value="ABS">ABS</option>
                           <option value="PETG">PETG</option>
@@ -423,30 +372,30 @@ const ProfilePage: React.FC = () => {
                         </select>
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-900 mb-2">
+                        <label className="block text-sm font-medium text-white mb-2">
                           Preferred Color
                         </label>
                         <input
                           type="text"
                           defaultValue="#22D3EE"
-                          className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-400"
+                          className="w-full px-4 py-2 gradient-input rounded"
                         />
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-900 mb-2">
+                        <label className="block text-sm font-medium text-white mb-2">
                           Print Resolution
                         </label>
-                        <select className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-400">
+                        <select className="w-full px-4 py-2 gradient-input rounded">
                           <option value="0.1mm">High (0.1mm)</option>
                           <option value="0.2mm">Standard (0.2mm)</option>
                           <option value="0.3mm">Draft (0.3mm)</option>
                         </select>
                       </div>
                       <div>
-                        <label className="block text-sm font-medium text-gray-900 mb-2">
+                        <label className="block text-sm font-medium text-white mb-2">
                           Infill Density
                         </label>
-                        <select className="w-full px-4 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-gray-400">
+                        <select className="w-full px-4 py-2 gradient-input rounded">
                           <option value="20%">20%</option>
                           <option value="50%">50%</option>
                           <option value="80%">80%</option>
@@ -460,15 +409,15 @@ const ProfilePage: React.FC = () => {
                 {activeTab === 'payment' && (
                   <div className="p-8 border-b border-gray-200">
                     <div className="mb-8">
-                      <h2 className="text-2xl font-bold text-gray-900 mb-2">Payment Methods</h2>
-                      <p className="text-sm text-gray-500">
+                      <h2 className="text-2xl font-bold text-white mb-2">Payment Methods</h2>
+                      <p className="text-sm text-gray-400">
                         Manage your payment options
                       </p>
                     </div>
 
-                    <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 text-center">
-                      <p className="text-gray-600 mb-4">No payment methods added yet</p>
-                      <button className="px-6 py-2 bg-black text-white rounded hover:bg-gray-800">
+                    <div className="bg-[#212121] border border-gray-700 rounded-lg p-6 text-center">
+                      <p className="text-gray-400 mb-4">No payment methods added yet</p>
+                      <button className="px-6 py-2 gradient-button text-white rounded hover:bg-gray-800">
                         Add Payment Method
                       </button>
                     </div>
