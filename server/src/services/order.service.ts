@@ -1,6 +1,8 @@
 import Order from '../models/order.model.js';
 import Cart from '../models/cart.model.js';
 import Stripe from 'stripe';
+import { Types } from 'mongoose';
+
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'your_stripe_secret');
 
 function generateOrderNumber(userId: string): string {
@@ -8,6 +10,21 @@ function generateOrderNumber(userId: string): string {
     const random = Math.floor(Math.random() * 10000).toString().padStart(4, '0'); // 4 digit random number
     return `ORD-${userId}-${timestamp}-${random}`;
 }
+
+/**
+ * Get order by ID
+ */
+export async function getOrderById(orderId: string) {
+    try {
+        const query = Types.ObjectId.isValid(orderId) ? { _id: new Types.ObjectId(orderId) } : { orderNumber: orderId };
+        const order = await Order.findOne(query).populate('products.product').lean();
+        return order;
+    } catch (error) {
+        console.error('Error fetching order by ID:', error);
+        return null;
+    }
+}
+
 
 /**
  * Create order from selected items in cart

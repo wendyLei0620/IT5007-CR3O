@@ -30,7 +30,8 @@ const ProductSchema = new Schema({
     depth: { type: Number }
   },
   gcodeFileUrl: { type: String },             // S3 URL of sliced G-code file
-  createdAt: { type: Date, default: Date.now }
+  createdAt: { type: Date, default: Date.now },
+
   //todo:status field? 
 });
 

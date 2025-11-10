@@ -218,7 +218,7 @@ const ModelOrderPage: React.FC = () => {
         body: upForm,
       });
       const upJson = await upRes.json();
-      if (!upRes.ok) throw new Error(upJson?.message || 'Upload failed');
+      if (!upRes.ok) throw new Error(upJson?.message || 'Please login!');
 
       const uploadedFilename = upJson.filename;
       if (!uploadedFilename) throw new Error('Upload did not return a filename');

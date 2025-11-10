@@ -1,9 +1,9 @@
 import { Router } from 'express';
-import { printModel } from '../controllers/print.controller.js';
+import { printOrder } from '../controllers/print.controller.js';
 
 const router = Router();
 
-router.post('/upload', printModel);
+router.post('/', printOrder);
 
 // router.get('/:jobId', getPrintJob);
 
