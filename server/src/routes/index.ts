@@ -7,6 +7,7 @@ import cartRoutes from './cart.routes.js';
 import orderRoutes from './order.routes.js';
 import addressRoutes from './address.routes.js';
 import sliceRoute from './slice.routes.js';
+import uploadRouter from './upload.routes.js';
 
 const router = Router();
 
@@ -20,7 +21,7 @@ router.use('/cart', cartRoutes);
 router.use('/orders', orderRoutes);
 router.use('/addresses', addressRoutes);
 router.use('/slice', sliceRoute);
-
+router.use('/upload', uploadRouter);
 
 
 

@@ -13,6 +13,9 @@ import { Material } from '../models/product.model.js';
 export async function addToCartController(req: Request, res: Response) {
   const userId = req.user?.id; // get userId from JWT
   const { name, material, color, price, quantity } = req.body;
+
+  // decode image
+  // upload to AWS S3 or similar service to get imageUrl
   
   if (!userId || !name || !material || !color || price === undefined) {
     return res.status(400).json({

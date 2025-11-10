@@ -10,82 +10,73 @@ const s3Client = new S3Client({
   },
 });
 
-const BUCKET_NAME = process.env.AWS_S3_BUCKET || 'your_bucket_name';
+const BUCKET_NAME = process.env.AWS_S3_BUCKET || 'cr3o-gcode-storage';
 
-/**
- * Upload a .gcode file to S3.
- * @param filePath - Local path to the .gcode file
- * @param key - S3 key (path) for the uploaded file, e.g., 'gcodes/product-123.gcode'
- * @returns S3 URL of the uploaded file
- */
-export async function uploadFileToS3(filePath: string, key: string): Promise<string> {
-  const fileContent = fs.readFileSync(filePath);
-  const ext = path.extname(filePath).toLowerCase();
-  
-  // Only .gcode files are supported for upload
-  if (ext !== '.gcode') {
-    throw new Error(`Unsupported file type: ${ext}. Only .gcode files are allowed.`);
+// 上传 G-code 文件并添加元数据
+export async function uploadGcodeWithMetadata(
+  filePath: string, 
+  key: string,
+  metadata?: {
+    productId?: string;
+    productName?: string;
+    material?: string;
+    color?: string;
+    screenshotKey?: string; // 预览图在 S3 中的路径
   }
+): Promise<string> {
+  const fileContent = fs.readFileSync(filePath);
 
   const command = new PutObjectCommand({
     Bucket: BUCKET_NAME,
     Key: key,
     Body: fileContent,
     ContentType: 'text/x.gcode',
+    Metadata: {
+      'product-id': metadata?.productId || '',
+      'product-name': metadata?.productName || '',
+      'material': metadata?.material || '',
+      'color': metadata?.color || '',
+      'screenshot-key': metadata?.screenshotKey || '',
+      'uploaded-at': new Date().toISOString(),
+    },
   });
 
   await s3Client.send(command);
 
-  // 返回 S3 文件 URL
+  // 删除本地 G-code 文件
+  deleteLocalFile(filePath);
+
   return `https://${BUCKET_NAME}.s3.${process.env.AWS_REGION}.amazonaws.com/${key}`;
+  // return the S3 URL of the uploaded G-code file
 }
 
-// 删除本地临时文件
+// 上传预览图并返回 S3 key
+export async function uploadScreenshot(
+  fileBuffer: Buffer,
+  productId: string
+): Promise<string> {
+  const key = `screenshots/${productId}-${Date.now()}.png`;
+
+  const command = new PutObjectCommand({
+    Bucket: BUCKET_NAME,
+    Key: key,
+    Body: fileBuffer,
+    ContentType: 'image/png',
+    Metadata: {
+      'product-id': productId,
+      'type': 'preview',
+      'uploaded-at': new Date().toISOString(),
+    },
+  });
+
+  await s3Client.send(command);
+
+  return key; // 返回 key，稍后在 G-code 元数据中引用
+}
+
+// delete local file
 export function deleteLocalFile(filePath: string): void {
   if (fs.existsSync(filePath)) {
     fs.unlinkSync(filePath);
   }
-}
-
-/**
- * Upload a sliced G-code file to S3 and delete the local cached file.
- * 
- * Workflow:
- * 1. Validate that filePath is a .gcode file
- * 2. Upload to S3
- * 3. Delete local cached file after successful upload
- * 4. Return S3 URL
- * 
- * @param filePath - Local path to the sliced .gcode file (from slicer output)
- * @param key - S3 key (optional). If not provided, defaults to 'gcodes/<filename>'
- * @returns S3 URL of the uploaded .gcode file
- * @throws Error if file is not .gcode or upload fails
- * 
- * Usage example (in order.service.processPayment):
- * ```
- * const s3Url = await uploadGcodeAndRemove(product.tempFilePath, `gcodes/product-${product._id}.gcode`);
- * product.fileUrl = s3Url;
- * await product.save();
- * ```
- */
-export async function uploadGcodeAndRemove(filePath: string, key?: string): Promise<string> {
-  const ext = path.extname(filePath).toLowerCase();
-  if (ext !== '.gcode') {
-    throw new Error(`Invalid file type: ${ext}. Only .gcode files can be uploaded.`);
-  }
-
-  // default key if not provided: gcodes/<basename>
-  const uploadKey = key || `gcodes/${path.basename(filePath)}`;
-
-  const url = await uploadFileToS3(filePath, uploadKey);
-
-  // remove local cache after successful upload
-  try {
-    deleteLocalFile(filePath);
-  } catch (err) {
-    // log but do not fail the upload
-    console.error('Failed to delete local gcode file:', filePath, err);
-  }
-
-  return url;
 }

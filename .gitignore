@@ -50,3 +50,6 @@ server/test.http
 
 # ESLint cache
 .eslintcache
+
+# local cache files
+server/uploads/
