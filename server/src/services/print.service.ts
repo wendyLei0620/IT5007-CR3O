@@ -1,5 +1,6 @@
 import { Queue } from 'bullmq';
 import { getOrderById } from './order.service.js';
+import Order from '../models/order.model.js';
 
 function parseRedisUrl(url?: string) {
   try {
@@ -14,14 +15,14 @@ function parseRedisUrl(url?: string) {
 const redisCfg = parseRedisUrl(process.env.REDIS_URL || process.env.REDIS || undefined);
 const printQueue = new Queue('print-jobs', { connection: { host: redisCfg.host, port: redisCfg.port } });
 
-export async function enqueuePrint(data: { filename: string; octoUrl?: string; apiKey?: string }) {
+export async function enqueuePrint(data: { filename: string; octoUrl?: string; apiKey?: string; orderId?: string; }) {
   if (!data?.filename) throw new Error('filename required for print job');
   const job = await printQueue.add('print', data, { attempts: 3, removeOnComplete: 1000, removeOnFail: 1000 });
   return job;
 }
 
 export async function enqueuePrintFromOrder(orderId: string) {
-  const order = await getOrderById(orderId);
+  const order = await Order.findById(orderId).populate('products.product').lean();
   if (!order) throw new Error('Order not found');
   
   const octoUrl = process.env.OCTOPRINT_URL;
@@ -32,17 +33,18 @@ export async function enqueuePrintFromOrder(orderId: string) {
   const jobIds: string[] = [];
   const products = order.products ?? [];
 
-  for (const product of products) {
-    const gcode = product.gcode;
-    const quality = product.quantity ?? 1;
+  for (const productItem of products) {
+    const product = productItem.product as any;
+    const quantity = productItem.quantity || 1;
+    const gcodeLocalName = product?.gcodeLocalName;
 
-    if (!gcode) {
-      console.warn(`Product ${product.product} in order ${orderId} has no gcode, skipping print job`);
+    if (!gcodeLocalName) {
+      console.warn(`Product ${product?._id} in order ${orderId} has no gcodeLocalName, skipping print job`);
       continue;
     }
 
-    for (let i = 0; i < quality; i++) {
-      const job = await enqueuePrint({ filename: gcode, octoUrl, apiKey });
+    for (let i = 0; i < quantity; i++) {
+      const job = await enqueuePrint({ filename: gcodeLocalName, octoUrl, apiKey, orderId });
       jobIds.push(String(job.id));
     }
   }

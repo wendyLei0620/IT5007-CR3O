@@ -15,7 +15,7 @@ const OrderSchema = new Schema({
   totalPrice: { type: Number, required: true, min: 0 }, // total price of order
   status: { 
     type: String, 
-    enum: ['pending', 'paid', 'printing', 'shipped', 'completed', 'cancelled'], 
+    enum: ['pending', 'paid', 'printing','finished printing', 'shipped', 'completed', 'cancelled'], 
     default: 'pending' 
   }, // status of order
   address: { type: Types.ObjectId, ref: 'Address', required: true },            // address of order
