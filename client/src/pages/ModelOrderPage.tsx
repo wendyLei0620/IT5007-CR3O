@@ -13,7 +13,7 @@ const ModelOrderPage: React.FC = () => {
   const [error, setError] = useState('');
   const [price, setPrice] = useState<number | null>(null);
   const [material, setMaterial] = useState('PLA');
-  const [color, setColor] = useState('#22D3EE');
+  const [color, setColor] = useState('#FFFFFF');
   const [pickerOpen, setPickerOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
 
@@ -61,10 +61,20 @@ const ModelOrderPage: React.FC = () => {
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.autoRotate = false;
+    controls.enableZoom = true;
+    controls.enablePan = true;
+    // 设置完整的旋转范围
+    controls.minPolarAngle = 0;
+    controls.maxPolarAngle = Math.PI;
+    controls.minAzimuthAngle = -Infinity;
+    controls.maxAzimuthAngle = Infinity;
     controlsRef.current = controls;
 
-    const gridHelper = new THREE.GridHelper(10, 10, 0x444444, 0x222222);
-    scene.add(gridHelper);
+    // 移除GridHelper，只显示纯空间
+    // const gridHelper = new THREE.GridHelper(10, 10, 0x444444, 0x222222);
+    // scene.add(gridHelper);
 
     if (modelRef.current) {
       scene.add(modelRef.current);
@@ -122,6 +132,7 @@ const ModelOrderPage: React.FC = () => {
       // event.target.result is ArrayBuffer because we call readAsArrayBuffer below
       const geometry = loader.parse(event.target.result as ArrayBuffer);
       geometry.center();
+      geometry.computeBoundingBox();
 
       const mat = new THREE.MeshPhongMaterial({
         color: new THREE.Color(color),
@@ -129,22 +140,33 @@ const ModelOrderPage: React.FC = () => {
         shininess: 200,
       });
       const mesh = new THREE.Mesh(geometry, mat);
+      
+      // 创建一个Group容器来管理模型，确保模型完全居中
+      const group = new THREE.Group();
+      group.add(mesh);
 
-      const box = new THREE.Box3().setFromObject(mesh);
+      const box = new THREE.Box3().setFromObject(group);
       const size = box.getSize(new THREE.Vector3());
       const maxDim = Math.max(size.x, size.y, size.z) || 1;
       const scale = 3 / maxDim;
-      mesh.scale.multiplyScalar(scale);
+      group.scale.multiplyScalar(scale);
+      
+      // 确保模型位置是(0,0,0)
+      group.position.set(0, 0, 0);
+      mesh.position.set(0, 0, 0);
+      mesh.rotation.set(0, 0, 0);
 
-      modelRef.current = mesh;
+      modelRef.current = group as any;
 
       setModelLoaded(true);
       setLoading(false);
 
       setTimeout(() => {
         if (sceneRef.current && modelRef.current) {
-          // remove previous meshes (except helpers) to avoid duplicates
-          sceneRef.current.children = sceneRef.current.children.filter(child => !(child instanceof THREE.Mesh));
+          // remove previous meshes and groups (except lights) to avoid duplicates
+          sceneRef.current.children = sceneRef.current.children.filter(child => 
+            child instanceof THREE.Light
+          );
           sceneRef.current.add(modelRef.current);
         }
       }, 100);
@@ -156,7 +178,16 @@ const ModelOrderPage: React.FC = () => {
   // Update model color
   useEffect(() => {
     if (modelRef.current) {
-      (modelRef.current.material as THREE.MeshPhongMaterial).color.set(color);
+      // 如果是Group，找到其中的Mesh并更新颜色
+      if (modelRef.current instanceof THREE.Group) {
+        modelRef.current.traverse((child) => {
+          if (child instanceof THREE.Mesh) {
+            (child.material as THREE.MeshPhongMaterial).color.set(color);
+          }
+        });
+      } else if (modelRef.current instanceof THREE.Mesh) {
+        (modelRef.current.material as THREE.MeshPhongMaterial).color.set(color);
+      }
     }
   }, [color]);
 
