@@ -29,7 +29,8 @@ const ProductSchema = new Schema({
     height: { type: Number },
     depth: { type: Number }
   },
-  gcodeFileUrl: { type: String },             // S3 URL of sliced G-code file
+  gcodeKey: { type: String },             // S3 key of sliced G-code file
+  gcodeLocalName: { type: String, required: true },      // local name of sliced G-code file
   createdAt: { type: Date, default: Date.now }
   //todo:status field? 
 });
