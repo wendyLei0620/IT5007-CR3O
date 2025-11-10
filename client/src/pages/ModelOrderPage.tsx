@@ -197,6 +197,88 @@ const ModelOrderPage: React.FC = () => {
     }
   };
 
+  const handleEstimateAndSlice = async () => {
+    if (!modelFile) {
+      setError('Please upload a model first');
+      return;
+    }
+
+    setLoading(true);
+    setError('');
+    try{
+      // 1. upload to backend
+      const upForm = new FormData();
+      upForm.append('model', modelFile, modelFile.name);
+
+      const upRes = await fetch('/api/upload', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: upForm,
+      });
+      const upJson = await upRes.json();
+      if (!upRes.ok) throw new Error(upJson?.message || 'Upload failed');
+
+      const uploadedFilename = upJson.filename;
+      if (!uploadedFilename) throw new Error('Upload did not return a filename');
+
+      // 2. request price estimation and slicing (body: { filename })
+      const sliceRes = await fetch('/api/slice', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ filename: uploadedFilename}),
+      });
+      const sliceJson = await sliceRes.json();
+      if (!sliceRes.ok) throw new Error(sliceJson?.message || 'Slicing failed');
+
+      const jobId = String(sliceJson.jobId);
+      if (!jobId) throw new Error('Slicing did not return a job ID');
+
+      // 3. poll for job completion
+      const pollInterval = 2000;
+      const maxAttempts = 60;
+      let attempts = 0;
+      while (attempts++ < maxAttempts) {
+        const statusRes = await fetch(`/api/slice/job/${jobId}`);
+        const statusJson = await statusRes.json();
+        if (!statusRes.ok) throw new Error(statusJson?.message || 'Failed to get job status');
+
+        const state = statusJson.state;
+        const result = statusJson.result ?? null;
+        const priceFromResp = result?.price ?? null;
+
+        if (priceFromResp != null) {
+          setPrice(Number(priceFromResp) * quantity);
+          setLoading(false);
+          return;
+        }
+
+        if (state === 'failed') {
+          setError('Slicing failed');
+          setLoading(false);
+          return;
+        }
+
+        if (state === 'completed' && result) {
+          // 任务已完成但未直接包含 price（保险起见再次检查）
+          const finalPrice = result.price ?? null;
+          if (finalPrice != null) {
+            setPrice(Number(finalPrice) * quantity);
+            setLoading(false);
+            return; 
+        }
+      }
+        await new Promise(res => setTimeout(res, pollInterval));
+    }
+      setError('Slicing timed out. Please try again later.');
+    } catch (err: any) {
+      setError(err?.message ?? String(err));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleCheckout = () => {
     if (!modelFile || price === null) {
       setError('Please upload a model and estimate price first');
@@ -360,7 +442,13 @@ const ModelOrderPage: React.FC = () => {
                   <div className="bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white">
                     {price === null ? '—' : `$${price.toFixed(2)}`}
                   </div>
-                </div>
+                  <div className="mt-3 flex gap-2">
+                    <button onClick={handleEstimateAndSlice}disabled={!modelLoaded || loading} className="flex-1 bg-[#22D3EE] text-black font-semibold py-2 rounded-lg hover:bg-[#22D3EE]/80 transition-colors disabled:opacity-50">
+                    Esitimate Price
+                    </button>
+                  </div>
+                </div> 
+
 
                 <div className="flex w-full gap-4">
                   <button onClick={handleAddToCart} disabled={!modelLoaded || price === null || loading} className="flex-1 flex justify-center items-center bg-gray-800 text-white border border-gray-700 font-semibold py-3 rounded-lg hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
