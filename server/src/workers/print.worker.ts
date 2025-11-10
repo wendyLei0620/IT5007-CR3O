@@ -1,89 +1,128 @@
-import mongoose from 'mongoose';
-import { Worker, Job} from 'bullmq';
-import redis from '../lib/redis.js';
-import { PrintJob } from '../models/printjob.models.js';
-import * as fs from 'fs/promises';
+import fs from 'fs';
+import path from 'path';
+import axios from 'axios';
+import FormData from 'form-data';
+import * as IORedis from 'ioredis';
+import { Worker, Job } from 'bullmq';
 
-// process print jobs - placeholder for slicing logic
-async function processSlice(jb: Job) {
-    const { jobId, filePath } = jb.data as { jobId: string; filePath: string; };
-    console.log('Worker processing slice job', jobId, filePath);
+const UPLOAD_DIR = process.env.UPLOAD_DIR || '/usr/src/app/uploads/gcode';
+const DEFAULT_OCTO = process.env.OCTOPRINT_URL || 'http://octopi.local';
+const DEFAULT_API_KEY = process.env.OCTOPRINT_API_KEY || '';
+const REDIS_URL = process.env.REDIS_URL || 'redis://redis:6379';
+const redisClient = new (IORedis as any)(REDIS_URL);
 
-    // mark slicing started
-    await PrintJob.findByIdAndUpdate(jobId, { status: 'slicing', startedAt: new Date(), progress: 0 });
+async function uploadAndStartPrint(filename: string, octoUrl: string, apiKey: string, job: Job) {
+    const filePath = path.join(UPLOAD_DIR, filename);
+    if (!fs.existsSync(filePath)) throw new Error('gcode file not found: ' + filePath);
 
-    // report progress
-    await jb.updateProgress({ step: 'slicing', percent: 10});
-    await PrintJob.findByIdAndUpdate(jobId, { progress: 10 });
+    // upload
+    // await job.updateProgress({ stage: 'upload', percent: 0 });
+    const form  = new FormData();
+    form.append('file', fs.createReadStream(filePath));
 
-    // TODO: call actual slicer (CuraEngine, PrusaSlicer, etc.) in container
-    // For now simulate work ad compute a dummy estimate
-    await new Promise((r) => setTimeout(r, 2500)); // simulate slicing time
-    await jb.updateProgress({ step: 'slicing', percent: 50 });
-    await PrintJob.findByIdAndUpdate(jobId, { progress: 50 });
-
-    await new Promise((r) => setTimeout(r, 2500)); // simulate slicing time
-    await jb.updateProgress({ step: 'slicing', percent: 90 });
-    await PrintJob.findByIdAndUpdate(jobId, { progress: 90 });
-
-    // read file size as simple metric
-    let gramsEstimate = 0;
-    try {
-        const stat = await fs.stat(filePath);
-        gramsEstimate = Math.max(1, Math.round(stat.size / (1024 * 1024))); // 1g per MB
-    } catch (error) {
-        console.warn('Error reading file stats:', error);
-    }
-
-    const result = {
-    estimate: {
-        time_minutes: 60, // placeholder for actual time estimate
-        filament_g: gramsEstimate
+    const uploadUrl = `${octoUrl.replace(/\/$/, '')}/api/files/local`;
+    const uploadRes = await axios.post(uploadUrl, form, {
+        headers: {
+            ...form.getHeaders(),
+            'X-Api-Key': apiKey
         },
-    gcodeUrl: null // would be set to actual G-code file URL after slicing
-    };
+        maxContentLength: Infinity,
+        maxBodyLength: Infinity,
+        timeout: 120000
+    });
 
-    await PrintJob.findByIdAndUpdate(jobId, { status: 'ready', result, progress: 100, completedAt: new Date() });
-    await jb.updateProgress({ step: 'done', percent: 100 });
+    // await job.updateProgress({ stage: 'upload', percent: 50 });
 
-    return result;
+    const remotePath = uploadRes.data?.files?.[0]?.path || uploadRes.data?.name || path.basename(filePath);
+    // start print
+    const selectUrl = `${octoUrl.replace(/\/$/, '')}/api/files/local/${encodeURIComponent(remotePath)}`;
+    await axios.post(selectUrl, { command: 'select', print: true }, {
+        headers: {'Content-Type': 'application/json', 'X-Api-Key': apiKey },
+        timeout: 30000
+    });
+
+    // await job.updateProgress({ stage: 'printing', percent: 0 });
+
+    return { remotePath, uploadRes: uploadRes.data };
 }
 
-// make sure connect first then start worker
+// Monitor OctoPrint job progress and publish updates via Redis + BullMQ job.updateProgress
+async function monitorOctoPrintJob(job: Job, octoUrl: string, apiKey: string, opts?: { pollMs?: number; timeoutMs?: number }) {
+    const pollMs = opts?.pollMs ?? 4000;
+    const timeoutMs = opts?.timeoutMs ?? 2000 * 60 * 60; // 2 hours
+    const start = Date.now();
 
-(async () => {
-    const mongoUri = process.env.MONGO_URI || 'mongodb://localhost:27017/course_project_db';
-    try{
-        await mongoose.connect(mongoUri, {
-            serverSelectionTimeoutMS: 5000,
-            connectTimeoutMS: 10000
-        });
-        console.log('Worker: connected to MongoDB');
-    } catch (error) {
-        console.error('Worker: failed to connect to MongoDB', error);
-        process.exit(1);
-    }
+    const channel = `job-progress:${job.id}`;
 
-    const worker = new Worker('print-jobs', async (job) => {
+    while (true) {
         try {
-            return await processSlice(job);
-        } catch (error) {
-            console.error('Worker error:', error);
-            if (job.data?.jobId) {
-                await PrintJob.findByIdAndUpdate(job.data.jobId, { status: 'failed', result: {error: String(error)} });
+            const res = await axios.get(`${octoUrl.replace(/\/$/, '')}/api/job`, { headers: { 'X-Api-Key': apiKey }, timeout: 5000 });
+            const data = res.data;
+            const percent = data?.progress?.completion ?? null;
+            const state = data?.state ?? null;
+
+            const payload = { jobId: job.id, stage: 'printing', percent, state, raw: data, timestamp: Date.now() };
+
+            // update bull job progress
+            try { await job.updateProgress(payload); } catch (e) { /* ignore */ }
+
+            // publish via redis so web process can forward to sockets
+            try { await redisClient.publish(channel, JSON.stringify(payload)); } catch (e) { /* ignore */ }
+
+            if (percent !== null && percent >= 99.9) {
+                const finalPayload = { ...payload, stage: 'finished', percent: 100 };
+                try { await job.updateProgress(finalPayload); } catch (e) { /* ignore */ }
+                try { await redisClient.publish(channel, JSON.stringify(finalPayload)); } catch (e) { /* ignore */ }
+                return { ok: true, reason: 'completed', raw: data };
             }
-            throw error;
+
+            if (state && /error|failed/i.test(String(state))) {
+                const failPayload = { ...payload, stage: 'error' };
+                try { await job.updateProgress(failPayload); } catch (e) { /* ignore */ }
+                try { await redisClient.publish(channel, JSON.stringify(failPayload)); } catch (e) { /* ignore */ }
+                return { ok: false, reason: 'error', raw: data };
+            }
+
+            if (Date.now() - start > timeoutMs) {
+                const timeoutPayload = { jobId: job.id, stage: 'timeout', percent: percent ?? 0, timestamp: Date.now() };
+                try { await job.updateProgress(timeoutPayload); } catch (e) { /* ignore */ }
+                try { await redisClient.publish(channel, JSON.stringify(timeoutPayload)); } catch (e) { /* ignore */ }
+                return { ok: false, reason: 'timeout' };
+            }
+        } catch (err: any) {
+            // publish transient error info
+            try { await redisClient.publish(channel, JSON.stringify({ jobId: job.id, stage: 'poll_error', message: err?.message || String(err), timestamp: Date.now() })); } catch (e) { /* ignore */ }
         }
-    }, {
-        connection: redis,
-        concurrency: 1
-    });
 
-    worker.on('completed', (job) => {
-        console.log(`Job ${job.id} has completed!`);
-    });
+        await new Promise(r => setTimeout(r, pollMs));
+    }
+}
+function parseRedis(url?: string) {
+  try {
+    if (!url) return { host: 'redis', port: 6379 };
+    const u = new URL(url);
+    return { host: u.hostname, port: Number(u.port || 6379) };
+  } catch {
+    return { host: 'redis', port: 6379 };
+  }
+}
+const redisCfg = parseRedis(process.env.REDIS_URL || process.env.REDIS || undefined);
 
-    worker.on('failed', (job, err) => {
-        console.error(`Job ${job?.id} has failed with error: ${err.message}`);
-    });
-})();
+const worker = new Worker('print-jobs', async (job: Job) => {
+    const { filename, octoUrl, apiKey } = job.data as { filename: string; octoUrl: string; apiKey: string };
+    try {
+    await job.updateProgress({ stage: 'starting', percent: 0 });
+    const res = await uploadAndStartPrint(filename, octoUrl, apiKey, job);
+    // upload + select 完成，开始监控 OctoPrint 打印进度
+    const monitorResult = await monitorOctoPrintJob(job, octoUrl, apiKey, { pollMs: 4000, timeoutMs: 2000 * 60 * 60 });
+    // 将 upload 返回与监控结果合并返回给 job.returnvalue
+    return { ok: true, remotePath: res.remotePath, monitor: monitorResult };
+  } catch (err) {
+    await job.updateProgress({ stage: 'failed', percent: 0 });
+    throw err;
+  }
+}, { connection: { host: redisCfg.host, port: redisCfg.port } })
+
+worker.on('completed', job => console.log('print.worker: job completed', job.id));
+worker.on('failed', (job, err) => console.error('print.worker: job failed', job?.id, err));
+console.log('print.worker: listening on print-jobs');

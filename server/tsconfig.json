@@ -12,7 +12,7 @@
     "declaration": true,
     "strict": true,
     "verbatimModuleSyntax": true,
-    "esModuleInterop": false,
+    "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
   },
