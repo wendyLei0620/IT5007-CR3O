@@ -7,8 +7,6 @@ import { Worker, Job } from 'bullmq';
 import Order from '../models/order.model.js';
 
 const UPLOAD_DIR = process.env.UPLOAD_DIR || '/usr/src/app/uploads/gcode';
-const DEFAULT_OCTO = process.env.OCTOPRINT_URL || 'http://octopi.local';
-const DEFAULT_API_KEY = process.env.OCTOPRINT_API_KEY;
 const REDIS_URL = process.env.REDIS_URL || 'redis://redis:6379';
 const redisClient = new (IORedis as any)(REDIS_URL);
 
