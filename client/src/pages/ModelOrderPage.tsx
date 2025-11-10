@@ -41,7 +41,7 @@ const ModelOrderPage: React.FC = () => {
     const height = canvasRef.current.clientHeight || 600;
 
     const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
-    camera.position.set(0, 0, 5);
+    camera.position.set(5, 5, 5);  // 改为对角线位置以获得更好的初始视角
     cameraRef.current = camera;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -52,12 +52,19 @@ const ModelOrderPage: React.FC = () => {
     canvasRef.current.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+    // 改进光源设置 - 使用更好的照明方案
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
     scene.add(ambientLight);
 
-    const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
-    directionalLight.position.set(5, 5, 5);
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 0.7);
+    directionalLight.position.set(10, 10, 10);  // 更远的光源位置
+    directionalLight.castShadow = true;
     scene.add(directionalLight);
+    
+    // 添加补光
+    const backLight = new THREE.DirectionalLight(0xffffff, 0.3);
+    backLight.position.set(-5, -5, -5);
+    scene.add(backLight);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -65,11 +72,27 @@ const ModelOrderPage: React.FC = () => {
     controls.autoRotate = false;
     controls.enableZoom = true;
     controls.enablePan = true;
-    // 设置完整的旋转范围
-    controls.minPolarAngle = 0;
-    controls.maxPolarAngle = Math.PI;
-    controls.minAzimuthAngle = -Infinity;
-    controls.maxAzimuthAngle = Infinity;
+    controls.enableRotate = true;
+    
+    // 关键改动：不固定target，让它自动适应模型
+    if (modelRef.current) {
+      const box = new THREE.Box3().setFromObject(modelRef.current);
+      const center = box.getCenter(new THREE.Vector3());
+      controls.target.copy(center);
+      
+      // 根据模型大小调整初始相机距离
+      const size = box.getSize(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z);
+      const fov = camera.fov * (Math.PI / 180);
+      let cameraZ = Math.abs(maxDim / 2 / Math.tan(fov / 2));
+      cameraZ *= 1.5;
+      
+      camera.position.set(cameraZ, cameraZ, cameraZ);
+      camera.lookAt(center);
+    }
+    
+    controls.autoRotateSpeed = 0;
+    controls.update();
     controlsRef.current = controls;
 
     // 移除GridHelper，只显示纯空间
@@ -132,7 +155,6 @@ const ModelOrderPage: React.FC = () => {
       // event.target.result is ArrayBuffer because we call readAsArrayBuffer below
       const geometry = loader.parse(event.target.result as ArrayBuffer);
       geometry.center();
-      geometry.computeBoundingBox();
 
       const mat = new THREE.MeshPhongMaterial({
         color: new THREE.Color(color),
@@ -141,29 +163,21 @@ const ModelOrderPage: React.FC = () => {
       });
       const mesh = new THREE.Mesh(geometry, mat);
       
-      // 创建一个Group容器来管理模型，确保模型完全居中
-      const group = new THREE.Group();
-      group.add(mesh);
-
-      const box = new THREE.Box3().setFromObject(group);
+      // 只做缩放，不改变位置
+      const box = new THREE.Box3().setFromObject(mesh);
       const size = box.getSize(new THREE.Vector3());
       const maxDim = Math.max(size.x, size.y, size.z) || 1;
       const scale = 3 / maxDim;
-      group.scale.multiplyScalar(scale);
-      
-      // 确保模型位置是(0,0,0)
-      group.position.set(0, 0, 0);
-      mesh.position.set(0, 0, 0);
-      mesh.rotation.set(0, 0, 0);
+      mesh.scale.multiplyScalar(scale);
 
-      modelRef.current = group as any;
+      modelRef.current = mesh as any;
 
       setModelLoaded(true);
       setLoading(false);
 
       setTimeout(() => {
         if (sceneRef.current && modelRef.current) {
-          // remove previous meshes and groups (except lights) to avoid duplicates
+          // remove previous meshes (keep only lights)
           sceneRef.current.children = sceneRef.current.children.filter(child => 
             child instanceof THREE.Light
           );
@@ -177,17 +191,8 @@ const ModelOrderPage: React.FC = () => {
 
   // Update model color
   useEffect(() => {
-    if (modelRef.current) {
-      // 如果是Group，找到其中的Mesh并更新颜色
-      if (modelRef.current instanceof THREE.Group) {
-        modelRef.current.traverse((child) => {
-          if (child instanceof THREE.Mesh) {
-            (child.material as THREE.MeshPhongMaterial).color.set(color);
-          }
-        });
-      } else if (modelRef.current instanceof THREE.Mesh) {
-        (modelRef.current.material as THREE.MeshPhongMaterial).color.set(color);
-      }
+    if (modelRef.current && modelRef.current instanceof THREE.Mesh) {
+      (modelRef.current.material as THREE.MeshPhongMaterial).color.set(color);
     }
   }, [color]);
 
