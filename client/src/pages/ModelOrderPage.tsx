@@ -293,7 +293,7 @@ const ModelOrderPage: React.FC = () => {
           // 后端没有返回商品对象，自己构造一个
           addItem({
             id: Date.now().toString(),
-            title: extractTitleFromFilename(uploadedFilename),
+            title: extractTitleFromFilename(modelFile.name),
             price: price,
             thumbnail: thumbnailDataUrl, // 使用本地截图作为缩略图
             material: material,
@@ -376,7 +376,7 @@ const ModelOrderPage: React.FC = () => {
             const gcodeFilename = gcodePath.substring(gcodePath.lastIndexOf('/') + 1);
             setGcodePath(gcodeFilename);
           }
-          setPrice(Number(priceFromResp) * quantity);
+          setPrice(Number(priceFromResp));
           setLoading(false);
           return;
         }
@@ -396,7 +396,7 @@ const ModelOrderPage: React.FC = () => {
               const gcodeFilename = gcodePath.substring(gcodePath.lastIndexOf('/') + 1);
               setGcodePath(gcodeFilename);
             }
-            setPrice(Number(finalPrice) * quantity);
+            setPrice(Number(finalPrice));
             setLoading(false);
             return; 
         }
@@ -581,7 +581,7 @@ const ModelOrderPage: React.FC = () => {
                 <div className="mt-6">
                   <label className="block text-lg font-semibold mb-2">Estimated Price</label>
                   <div className="bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white">
-                    {price === null ? '—' : `$${price.toFixed(2)}`}
+                    {price === null ? '—' : `$${(price * quantity).toFixed(2)}`}
                   </div>
                   <div className="mt-3 flex gap-2">
                     <button onClick={handleEstimateAndSlice}disabled={!modelLoaded || loading} className="flex-1 bg-[#22D3EE] text-black font-semibold py-2 rounded-lg hover:bg-[#22D3EE]/80 transition-colors disabled:opacity-50">
