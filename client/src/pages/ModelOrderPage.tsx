@@ -6,6 +6,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { Toast } from '../components/Toast';
 import { useCart, extractTitleFromFilename } from '../context/CartContext';
+//import { blob } from "stream/consumers";
 
 const ModelOrderPage: React.FC = () => {
   const navigate = useNavigate();
@@ -241,9 +242,9 @@ const ModelOrderPage: React.FC = () => {
       console.log('  quantity:', quantity);
 
       // 添加文件名和 gcode 路径（指向后端已有的文件）
-      if (uploadedFilename) {
-        formData.append('name', uploadedFilename);
-        console.log('✅ Added name to formData:', uploadedFilename);
+      if (modelFile.name) {
+        formData.append('name', modelFile.name);
+        console.log('✅ Added name to formData:', modelFile.name);
       } else {
         console.log('⚠️  uploadedFilename is empty! NOT sending name field');
       }
@@ -270,7 +271,7 @@ const ModelOrderPage: React.FC = () => {
         if (data.item) {
           // 后端返回完整的商品对象
           // 优先使用 gcodeLocalName（用户上传的原始文件名），然后是 name，最后是默认值
-          const fileName = data.item.gcodeLocalName || uploadedFilename || data.item.name || '3D Print';
+          const fileName = modelFile.name || uploadedFilename || data.item.name || '3D Print';
           const limitedName = extractTitleFromFilename(fileName);
           
           addItem({

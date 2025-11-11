@@ -48,7 +48,7 @@ export const convertBackendCartItem = (backendItem: any): CartProduct => {
   
   // 优先使用 gcodeLocalName（用户上传的原始文件名），否则使用 product.name
   // gcodeLocalName 是用户实际上传的文件，最能代表用户的意图
-  const sourceFileName = product.gcodeLocalName || product.name || '3D Print';
+  const sourceFileName = product.name || '3D Print';
   
   // 从文件名中提取标题（限制 10 个字符）
   const limitedName = extractTitleFromFilename(sourceFileName);
@@ -61,7 +61,6 @@ export const convertBackendCartItem = (backendItem: any): CartProduct => {
     thumbnail: product.imageUrl,
     material: product.material,
     color: product.color,
-    gcodeLocalName: product.gcodeLocalName,
     name: product.name,
   };
 };
