@@ -42,7 +42,7 @@ export async function startSlicing(filename: string): Promise<{ gcodePath: strin
     const UPLOAD_DIR = process.env.UPLOAD_DIR || '/usr/src/app/uploads';
     const OUTPUT_DIR = process.env.OUTPUT_DIR || path.join(UPLOAD_DIR, 'gcode');
     const CURA_DEF = process.env.CURA_DEF || '/opt/CuraEngine/CuraEngine/definitions/creality_ender3v3se.def.json';
-    const TIMEOUT_MS = Number(process.env.SLICE_TIMEOUT_MS || 1000 * 60 * 10);
+    const TIMEOUT_MS = Number(process.env.SLICE_TIMEOUT_MS || 2000 * 60 * 10);
 
     // const DEFAULT_HOTEND_TEMP = process.env.DEFAULT_HOTEND_TEMP || '215';
     // const DEFAULT_BED_TEMP = process.env.DEFAULT_BED_TEMP || '60';
