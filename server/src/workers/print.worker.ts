@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import axios from 'axios';
 import FormData from 'form-data';
-import * as IORedis from 'ioredis';
+import IORedis from 'ioredis';
 import { Worker, Job } from 'bullmq';
 import Order from '../models/order.model.js';
 
