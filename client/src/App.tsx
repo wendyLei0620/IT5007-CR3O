@@ -12,6 +12,7 @@ import VerifyEmail from './pages/VerifyEmail';
 import ModelUpload from './pages/ModelUpload';
 import PrintJobStatus from './pages/PrintJobStatus';
 import LoadingPage from './components/LoadingPage';
+import FloatingPrintButton from './components/FloatingPrintButton';
 import { CartProvider } from './context/CartContext';
 import { CartUIProvider } from './context/CartUIContext';
 import Checkout from './pages/Checkout';
@@ -47,6 +48,7 @@ function AppContent() {
   return (
     <>
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+      <FloatingPrintButton />
       <Routes>
             {/* Main homepage */}
             <Route path="/" element={
