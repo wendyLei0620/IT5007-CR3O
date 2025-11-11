@@ -128,12 +128,12 @@ const Navigation = () => {
                         <div 
                           className="fixed inset-0 z-40 pointer-events-none" 
                         />
-                        <div className="absolute left-0 top-full z-50 w-[600px] border-white rounded-lg shadow-xl backdrop-blur-lg pointer-events-auto" style={{ background: '#22272b', fontFamily: 'Space Grotesk, sans-serif', padding: '24px', maxHeight: '450px', overflowY: 'hidden' }}>
+                        <div className="absolute left-0 top-full z-50 w-[600px] border-white rounded-lg shadow-xl backdrop-blur-lg pointer-events-auto" style={{ background: '#22272b', fontFamily: 'Space Grotesk, sans-serif', padding: '24px 24px 40px 24px', maxHeight: '450px', overflowY: 'hidden' }}>
                           <div className="absolute top-6 right-6 cursor-pointer" onClick={() => setGalleryModalOpen(false)}>
                             <X className="w-5 h-5 text-gray-300 hover:text-white transition-colors" />
                           </div>
                           <div className="w-full" style={{ background: '#22272b', fontFamily: 'Space Grotesk, sans-serif' }}>
-                            <div className="grid grid-cols-2 gap-x-6 gap-y-3 pr-6">
+                            <div className="grid grid-cols-2 gap-x-6 gap-y-3 pr-6 pb-6">
                               {[
                                 { label: 'Animals & Pets', icon: <PawPrint className="w-5 h-5 text-white" /> },
                                 { label: 'Architecture', icon: <Landmark className="w-5 h-5 text-white" /> },
@@ -164,6 +164,8 @@ const Navigation = () => {
                                   <span>{label}</span>
                                 </button>
                               ))}
+                              {/* Spacer for bottom padding */}
+                              <div></div>
                             </div>
                           </div>
                         </div>

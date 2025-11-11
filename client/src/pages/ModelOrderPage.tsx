@@ -6,6 +6,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { Toast } from '../components/Toast';
 import { useCart, extractTitleFromFilename } from '../context/CartContext';
+
 //import { blob } from "stream/consumers";
 
 const ModelOrderPage: React.FC = () => {
@@ -420,7 +421,7 @@ const ModelOrderPage: React.FC = () => {
   };
 
   return (
-    <div className="h-screen bg-black text-white flex flex-col overflow-hidden">
+    <div className="h-screen bg-black text-white flex flex-col overflow-hidden font-space-grotesk">
       {toastMessage && (
         <Toast
           message={toastMessage}
@@ -454,19 +455,19 @@ const ModelOrderPage: React.FC = () => {
               <h2 className="text-xl font-semibold mb-4">Model Preview</h2>
 
               {!modelLoaded ? (
-                <label className="block w-full flex-1">
-                  <div className="border-2 border-dashed border-gray-700 rounded-lg p-8 text-center cursor-pointer hover:border-[#22D3EE] transition-colors h-full flex flex-col items-center justify-center">
-                    <input type="file" accept=".stl" onChange={handleFileUpload} />
+                <div className="border-2 border-dashed border-gray-700 rounded-lg p-8 text-center cursor-pointer hover:border-[#22D3EE] transition-colors h-full flex flex-col items-center justify-center">
+                  <label className="w-full h-full flex flex-col items-center justify-center cursor-pointer">
+                    <input type="file" accept=".stl" onChange={handleFileUpload} hidden />
                     <p className="text-gray-400 text-lg mb-2">{loading ? 'Loading model...' : 'Click to upload STL file'}</p>
                     <p className="text-gray-500 text-sm">Only .stl files are supported</p>
-                  </div>
-                </label>
+                  </label>
+                </div>
               ) : (
                 <>
                   <div ref={canvasRef} className="w-full flex-1 bg-black rounded-lg mb-4 relative overflow-hidden" />
                   <label className="block">
-                    <input type="file" accept=".stl" onChange={handleFileUpload} />
-                    <div className="text-center py-2 px-4 bg-gray-800 rounded-lg cursor-pointer hover:bg-gray-700 transition-colors">
+                    <input type="file" accept=".stl" onChange={handleFileUpload} hidden />
+                    <div className="text-center py-2 px-4 bg-[#22D3EE] text-black rounded-lg cursor-pointer hover:bg-[#22D3EE]/80 transition-colors font-semibold">
                       Upload New Model
                     </div>
                   </label>
@@ -525,75 +526,75 @@ const ModelOrderPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex items-start gap-4">
-                <div className="relative w-[120px]">
-                    <label className="block text-sm font-semibold mb-1">Color</label>
+<div className="flex justify-between items-start w-full gap-4">
+  {/* Color - 左边 */}
+  <div className="relative w-[120px]">
+    <label className="block text-sm font-semibold mb-1 text-black">Color</label>
+    <button
+      type="button"
+      onClick={() => setPickerOpen(v => !v)}
+      aria-expanded={pickerOpen}
+      aria-label="Choose color"
+      className="flex items-center gap-2 px-2 py-2 bg-white border border-gray-300 rounded-lg w-full h-10 hover:bg-gray-50 transition-colors"
+    >
+      <span className="inline-block w-5 h-5 rounded" style={{ backgroundColor: color }} />
+      <span className="text-sm text-gray-700 truncate">{color}</span>
+    </button>
+    {pickerOpen && (
+      <div className="absolute left-0 top-full mt-1 z-50">
+        <div className="bg-gray-900 p-2 rounded-lg shadow-lg" style={{ width: 120 }}>
+          <HexColorPicker color={color} onChange={setColor} />
+          <div className="mt-2 flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setPickerOpen(false)}
+              className="px-2 py-1 rounded bg-gray-700 hover:bg-gray-600 text-sm text-white"
+            >
+              Done
+            </button>
+            <button
+              type="button"
+              onClick={() => { setColor('#ffffff'); setPickerOpen(false); }}
+              className="px-2 py-1 rounded bg-gray-700 hover:bg-gray-600 text-sm text-white"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
+  </div>
 
-                    <button
-                    type="button"
-                    onClick={() => setPickerOpen(v => !v)}
-                    aria-expanded={pickerOpen}
-                    aria-label="Choose color"
-                    className="flex items-center gap-2 px-2 py-2 bg-gray-800 border border-gray-700 rounded-lg w-full h-10"
-                    >
-                    <span className="inline-block w-5 h-5 rounded" style={{ backgroundColor: color }} />
-                    <span className="text-sm text-gray-300 truncate">{color}</span>
-                    </button>
-
-                    {pickerOpen && (
-                    <div className="absolute left-0 bottom-full z-50" style={{ marginBottom: 0 }}>
-                        <div className="bg-gray-900 p-2 rounded-lg shadow-lg" style={{ width: 120 }}>
-                        <HexColorPicker color={color} onChange={setColor} />
-                        <div className="mt-2 flex justify-end gap-2">
-                            <button
-                            type="button"
-                            onClick={() => setPickerOpen(false)}
-                            className="px-2 py-1 rounded bg-gray-700 hover:bg-gray-600 text-sm"
-                            >
-                            Done
-                            </button>
-                            <button
-                            type="button"
-                            onClick={() => { setColor('#ffffff'); setPickerOpen(false); }}
-                            className="px-2 py-1 rounded bg-gray-700 hover:bg-gray-600 text-sm"
-                            >
-                            Reset
-                            </button>
-                        </div>
-                        </div>
-                    </div>
-                    )}
-                </div>
-
-                <div className="w-[120px]">
-                    <label className="block text-sm font-semibold mb-1">Quantity</label>
-                    <input
-                    type="number"
-                    min={1}
-                    max={100}
-                    value={quantity}
-                    onChange={(e) => setQuantity(parseInt(e.target.value, 10) || 1)}
-                    className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-[#22D3EE] h-10"
-                    />
-                </div>
-                </div>
-
-                <div className="mt-6">
-                  <label className="block text-lg font-semibold mb-2">Estimated Price</label>
-                  <div className="bg-gray-800 border border-gray-700 rounded-lg px-4 py-3 text-white">
-                    {price === null ? '—' : `$${price.toFixed(2)}`}
-                  </div>
-                  <div className="mt-3 flex gap-2">
-                    <button onClick={handleEstimateAndSlice}disabled={!modelLoaded || loading} className="flex-1 bg-[#22D3EE] text-black font-semibold py-2 rounded-lg hover:bg-[#22D3EE]/80 transition-colors disabled:opacity-50">
-                    Esitimate Price
-                    </button>
-                  </div>
-                </div> 
+  {/* Quantity - 右边 */}
+  <div className="w-[120px]">
+    <label className="block text-sm font-semibold mb-1 text-black">Quantity</label>
+    <input
+      type="number"
+      min={1}
+      max={100}
+      value={quantity}
+      onChange={(e) => setQuantity(parseInt(e.target.value, 10) || 1)}
+      className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-black focus:outline-none focus:border-[#22D3EE] h-10"
+    />
+  </div>
+</div>
+                <button
+                  onClick={handleEstimateAndSlice}
+                  disabled={!modelLoaded || loading}
+                  style={{ color: 'black' }}
+                  className="w-full bg-[#22D3EE] font-semibold py-3 rounded-lg hover:bg-[#22D3EE]/80 transition-colors disabled:opacity-50 text-center whitespace-nowrap"
+                >
+                  {loading
+                    ? 'Calculating'
+                    : price === null
+                    ? 'Estimate Price to Start'
+                    : `$${price.toFixed(2)}`}
+                </button>
 
 
                 <div className="flex w-full gap-4">
-                  <button onClick={handleAddToCart} disabled={!modelLoaded || price === null || loading} className="flex-1 flex justify-center items-center bg-gray-800 text-white border border-gray-700 font-semibold py-3 rounded-lg hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-                    {loading ? 'Adding...' : 'Add to Cart'}
+                  <button onClick={handleAddToCart} disabled={!modelLoaded || price === null || loading} className="flex-1 flex justify-center items-center bg-gray-800 text-white border border-gray-700 font-semibold py-3 rounded-lg hover:bg-[#22D3EE] hover:text-black hover:border-[#22D3EE] transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-gray-800 disabled:hover:text-white disabled:hover:border-gray-700">
+                    Add to Cart
                   </button>
 
                   <button onClick={handleCheckout} disabled={!modelLoaded || price === null} className="flex-1 flex justify-center items-center bg-[#22D3EE] text-black font-semibold py-3 rounded-lg hover:bg-[#22D3EE]/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
