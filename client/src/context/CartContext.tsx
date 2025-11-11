@@ -6,6 +6,11 @@ export type CartProduct = {
   price: number;
   qty: number;
   thumbnail?: string;
+  // 3D 模型相关字段
+  modelFile?: File;
+  modelBase64?: string; // 模型文件的 Base64 编码（用于持久化）
+  material?: string;
+  color?: string;
 };
 
 type CartContextValue = {
@@ -21,7 +26,44 @@ type CartContextValue = {
 const CartContext = createContext<CartContextValue | undefined>(undefined);
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  // 设置为 true 时使用测试数据，false 时从 localStorage 读取
+  const USE_TEST_DATA = true;
+
   const [items, setItems] = useState<CartProduct[]>(() => {
+    if (USE_TEST_DATA) {
+      // 测试数据 - 模拟后端返回的商品
+      return [
+        {
+          id: 'prod-001',
+          title: 'Mechanical Robot Arm',
+          price: 89.99,
+          qty: 1,
+          thumbnail: 'https://picsum.photos/seed/robot1/200/200',
+        },
+        {
+          id: 'prod-002',
+          title: 'Fantasy Dragon Figure',
+          price: 45.50,
+          qty: 2,
+          thumbnail: 'https://picsum.photos/seed/dragon1/200/200',
+        },
+        {
+          id: 'prod-003',
+          title: 'Modern Architecture Building',
+          price: 124.99,
+          qty: 1,
+          thumbnail: 'https://picsum.photos/seed/building1/200/200',
+        },
+        {
+          id: 'prod-004',
+          title: 'Chess Piece Set',
+          price: 34.75,
+          qty: 1,
+          thumbnail: 'https://picsum.photos/seed/chess/200/200',
+        },
+      ];
+    }
+
     try {
       const raw = localStorage.getItem('cr3o_cart');
       return raw ? JSON.parse(raw) : [];

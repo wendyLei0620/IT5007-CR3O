@@ -37,7 +37,7 @@ function App() {
             {/* Main homepage */}
             <Route path="/" element={
               <div className="bg-black text-white">
-                <Navigation onOpenCart={() => setCartOpen(true)} />
+                <Navigation />
                 <Hero />
                 <Services />
                 <Gallery />
@@ -49,7 +49,7 @@ function App() {
             {/* Sign In page - shows modal over homepage */}
             <Route path="/checkout" element={
               <div className="bg-black text-white">
-                <Navigation onOpenCart={() => setCartOpen(true)} />
+                <Navigation />
                 <Checkout />
                 <Footer />
               </div>
@@ -70,7 +70,7 @@ function App() {
             {/* Email Verification */}
             <Route path="/verify-email" element={
               <div className="bg-black text-white">
-                <Navigation onOpenCart={() => setCartOpen(true)} />
+                <Navigation />
                 <VerifyEmail />
                 <Footer />
               </div>
@@ -79,7 +79,7 @@ function App() {
             {/* Model Upload */}
             <Route path="/upload" element={
               <div className="bg-black text-white">
-                <Navigation onOpenCart={() => setCartOpen(true)} />
+                <Navigation />
                 <ModelUpload />
                 <Footer />
               </div>
@@ -88,7 +88,7 @@ function App() {
             {/* Print Job Status */}
             <Route path="/jobs/:jobId" element={
               <div className="bg-black text-white">
-                <Navigation onOpenCart={() => setCartOpen(true)} />
+                <Navigation />
                 <PrintJobStatus />
                 <Footer />
               </div>
@@ -97,7 +97,7 @@ function App() {
             {/* Model order page (shows uploaded model and order UI) */}
             <Route path="/model-order/:uid" element={
               <div className="bg-black text-white">
-                <Navigation onOpenCart={() => setCartOpen(true)} />
+                <Navigation />
                 <ModelOrderPage />
                 <Footer />
               </div>
@@ -106,7 +106,7 @@ function App() {
             {/* Profile Page */}
             <Route path="/profile" element={
               <div className="bg-black text-white">
-                <Navigation onOpenCart={() => setCartOpen(true)} />
+                <Navigation />
                 <ProfilePage />
                 <Footer />
               </div>

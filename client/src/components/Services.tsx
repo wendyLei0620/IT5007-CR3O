@@ -1,4 +1,5 @@
 import { Upload, Printer, Truck } from 'lucide-react';
+import SplitText from './SplitText';
 
 const Services = () => {
   const services = [
@@ -23,13 +24,25 @@ const Services = () => {
   ];
 
   return (
-    <section className="py-16 bg-black text-white">
+  <section id="services" className="py-16 bg-black text-white">
       <div className="max-w-7xl mx-auto px-6">
         <div className="text-center mb-16">
           <div className="mb-4">
-            <h2 className="text-5xl font-bold text-white" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
-              How it Works
-            </h2>
+            <SplitText
+              text="How it Works"
+              tag="h2"
+              className="text-5xl font-bold text-white"
+              delay={50}
+              duration={0.5}
+              ease="power3.out"
+              splitType="chars"
+              from={{ opacity: 0, y: 40 }}
+              to={{ opacity: 1, y: 0 }}
+              threshold={0.1}
+              rootMargin="-100px"
+              textAlign="center"
+              animateEveryEntry={true}
+            />
           </div>
           <p className="text-gray-400 text-lg max-w-2xl mx-auto font-light" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
             End-to-end 3D printing solutions with cutting-edge technology and expert craftsmanship
