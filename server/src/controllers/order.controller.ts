@@ -19,6 +19,15 @@ export async function createOrderController(req: Request, res: Response) {
     return res.status(400).json({ ok: false, error: 'Address is required' });
   }
 
+  const { recipient, phone, country, city, detail, postalCode } = address;
+
+  if (!recipient || !phone || !country || !city || !detail || !postalCode) {
+    return res.status(400).json({
+      ok: false,
+      error: 'Missing required fields (recipient, phone, country, city, detail, postalCode)'
+    });
+  } 
+
   try {
     const order = await createOrderFromCart(userId, address);
     res.status(201).json({ ok: true, data: order });

@@ -294,7 +294,7 @@ const ModelOrderPage: React.FC = () => {
           // 后端没有返回商品对象，自己构造一个
           addItem({
             id: Date.now().toString(),
-            title: extractTitleFromFilename(uploadedFilename),
+            title: extractTitleFromFilename(modelFile.name),
             price: price,
             thumbnail: thumbnailDataUrl, // 使用本地截图作为缩略图
             material: material,
@@ -377,7 +377,7 @@ const ModelOrderPage: React.FC = () => {
             const gcodeFilename = gcodePath.substring(gcodePath.lastIndexOf('/') + 1);
             setGcodePath(gcodeFilename);
           }
-          setPrice(Number(priceFromResp) * quantity);
+          setPrice(Number(priceFromResp));
           setLoading(false);
           return;
         }
@@ -397,7 +397,7 @@ const ModelOrderPage: React.FC = () => {
               const gcodeFilename = gcodePath.substring(gcodePath.lastIndexOf('/') + 1);
               setGcodePath(gcodeFilename);
             }
-            setPrice(Number(finalPrice) * quantity);
+            setPrice(Number(finalPrice));
             setLoading(false);
             return; 
         }
