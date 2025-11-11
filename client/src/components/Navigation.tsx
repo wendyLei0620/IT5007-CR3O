@@ -261,7 +261,6 @@ const Navigation = () => {
               style={{ background: 'none', border: 'none' }}
             >
               <ShoppingCart className="w-6 h-6 mr-2" />
-              <span className="text-sm font-zen-dots">Cart</span>
               {count() > 0 && (
                 <span className="absolute -top-2 -right-2 inline-flex items-center justify-center px-2 py-1 text-xs font-bold rounded-full bg-cyan-400 text-black font-zen-dots">
                   {count()}
@@ -341,4 +340,3 @@ const Navigation = () => {
 
 
 export default Navigation;
-
