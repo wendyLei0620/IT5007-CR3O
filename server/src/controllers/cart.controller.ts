@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { addToCart, getCart, removeFromCart, clearCart, toggleSelectProduct } from '../services/cart.service.js';
 import { createProduct } from '../services/product.service.js';
+import { uploadThumbnail } from '../services/awss3.service.js';
 import { Material } from '../models/product.model.js';
 
 /**
@@ -11,31 +12,39 @@ import { Material } from '../models/product.model.js';
  * @returns 
  */
 export async function addToCartController(req: Request, res: Response) {
-  const userId = req.user?.id; // get userId from JWT
+  const userId = req.user?.id;
   const { name, material, color, price, quantity, gcodeLocalName } = req.body;
+  const files = req.files as { [fieldname: string]: Express.Multer.File[] } | undefined;
+  const thumbnailFile = files?.thumbnail?.[0];
 
-  // upload local .gcode file to aws s3
-
-  // decode image
-  // upload to AWS S3 or similar service to get imageUrl
-  
   if (!userId || !name || !material || !color || price === undefined) {
     return res.status(400).json({
        ok: false, error: 'Missing userId or required product fields (name, material, color, price)' 
       });
   }
 
-  // if (!gcodeLocalName || !screenshotFile) {
-  //   return res.status(400).json({
-  //     ok: false, 
-  //     error: 'Missing gcodeLocalPath or screenshot file'
-  //   });
-  // }
+  if (!gcodeLocalName || !thumbnailFile) {
+    return res.status(400).json({
+      ok: false, 
+      error: 'Missing gcodeLocalName or thumbnail file'
+    });
+  }
 
+  //将字符串转换为数字
+  const priceNum = parseFloat(price);
+  const quantityNum = quantity ? parseInt(quantity, 10) : 1;  // ← 添加这行
+  
   // Validate price
-  if (typeof price !== 'number' || price < 0) {
+  if (isNaN(priceNum) || priceNum < 0) {
     return res.status(400).json({
       ok: false, error: 'Price must be a non-negative number'
+    });
+  }
+
+    // Validate quantity
+  if (isNaN(quantityNum) || quantityNum < 1) {
+    return res.status(400).json({
+      ok: false, error: 'Quantity must be a positive number'
     });
   }
 
@@ -55,17 +64,22 @@ export async function addToCartController(req: Request, res: Response) {
   }
   
   try {
-    // Create product first
+    // 1. 接收 Blob，转成 Buffer，上传到 S3，获得 imageUrl
+    const imageUrl = await uploadThumbnail(thumbnailFile.buffer, userId);
+
+    // 2. 创建产品，保存 imageUrl 和 gcodeLocalName
     const productId = await createProduct(userId, {
       name,
       material,
       color,
-      price
+      price: priceNum,
+      imageUrl,
+      gcodeLocalName  // ← 保存到 product model
     });
     
-    // Then add to cart
-    const cart = await addToCart(userId, productId, quantity || 1);
-    res.json({ ok: true, data: cart });
+    // 3. add to cart
+    const cart = await addToCart(userId, productId, quantityNum);
+    res.json({ ok: true, data: { cart } });
   } catch (err) {
     console.error('Error adding to cart:', err);
     res.status(500).json({ ok: false, error: 'Failed to add to cart' });

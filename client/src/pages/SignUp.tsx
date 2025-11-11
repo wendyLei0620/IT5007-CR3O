@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Toast } from '../components/Toast';
 
 const SignUp: React.FC = () => {
   const navigate = useNavigate();
@@ -8,6 +9,7 @@ const SignUp: React.FC = () => {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -21,8 +23,8 @@ const SignUp: React.FC = () => {
       });
       const body = await resp.json();
       if (resp.ok) {
-        alert('Registration successful. Please check your email to verify.');
-        navigate('/');
+        setSuccessMessage('Registration successful. Please check your email to verify.');
+        setTimeout(() => navigate('/'), 3000);
       } else {
         setError(body.message || 'Registration failed');
       }
@@ -126,6 +128,18 @@ const SignUp: React.FC = () => {
           border-radius: 10px;
         }
       `}</style>
+
+      {successMessage && (
+        <Toast
+          message={successMessage}
+          type="success"
+          duration={3000}
+          onClose={() => {
+            setTimeout(() => navigate('/'), 500);
+            setSuccessMessage('');
+          }}
+        />
+      )}
 
       <div className="form-container w-[500px] h-[580px] bg-[#161616] rounded-[10px] shadow-[0px_15px_60px_#22D3EE] outline outline-1 outline-[#1e90b0] flex items-center justify-center p-[25px] relative">
         {/* Form Body */}

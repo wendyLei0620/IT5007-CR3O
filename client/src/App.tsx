@@ -13,15 +13,16 @@ import ModelUpload from './pages/ModelUpload';
 import PrintJobStatus from './pages/PrintJobStatus';
 import LoadingPage from './components/LoadingPage';
 import { CartProvider } from './context/CartContext';
+import { CartUIProvider } from './context/CartUIContext';
 import Checkout from './pages/Checkout';
 import CartDrawer from './components/CartDrawer';
 import ProfilePage from './pages/ProfilePage';
 import ModelOrderPage from './pages/ModelOrderPage';
+import { useCartUI } from './context/CartUIContext';
 
 
 function App() {
-  const [isLoading, setIsLoading] = useState(false); // 初始启用 loading 页面
-  const [cartOpen, setCartOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   return (
     <>
@@ -31,9 +32,22 @@ function App() {
       {/* 主页面始终在后台渲染，但在 loading 时隐藏 */}
       <div className={isLoading ? 'invisible' : 'visible'}>
         <CartProvider>
-            {/* lift cart drawer here so it mounts at root and overlays nav correctly */}
-            <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
-            <Routes>
+          <CartUIProvider>
+            <AppContent />
+          </CartUIProvider>
+        </CartProvider>
+      </div>
+    </>
+  );
+}
+
+function AppContent() {
+  const { cartOpen, setCartOpen } = useCartUI();
+  
+  return (
+    <>
+      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+      <Routes>
             {/* Main homepage */}
             <Route path="/" element={
               <div className="bg-black text-white">
@@ -55,15 +69,19 @@ function App() {
               </div>
             } />
 
-            {/* Sign In - Standalone page (no header/footer) */}
+            {/* Sign In - Standalone page (with header/footer) */}
             <Route path="/signin" element={
               <div className="bg-black text-white min-h-screen">
+                <Navigation />
                 <SignIn />
+                <Footer />
               </div>
             } />
             <Route path="/signup" element={
-              <div className="bg-black text-white">
+              <div className="bg-black text-white min-h-screen">
+                <Navigation />
                 <SignUp />
+                <Footer />
               </div>
             } />
 
@@ -112,9 +130,7 @@ function App() {
               </div>
             } />
 
-          </Routes>
-        </CartProvider>
-      </div>
+      </Routes>
     </>
   );
 }

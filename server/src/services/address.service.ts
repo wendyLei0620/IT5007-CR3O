@@ -24,7 +24,7 @@ export async function addAddress(userId: string, addressData: any) {
     city,
     detail,
     postalCode
-  };
+  } as any;
 
   // Add to user's addresses array
   if (!user.addresses) {
@@ -34,7 +34,8 @@ export async function addAddress(userId: string, addressData: any) {
   user.addresses.push(address);
   await user.save();
 
-  return address;
+  // 保存后返回包含 _id 的地址对象
+  return user.addresses[user.addresses.length - 1];
 }
 
 /**
@@ -51,41 +52,54 @@ export async function getUserAddresses(userId: string) {
 }
 
 /**
- * Update address
+ * Update address by addressId
  */
-export async function updateAddress(userId: string, addressIndex: number, addressData: any) {
+export async function updateAddress(userId: string, addressId: string, addressData: any) {
   const user = await User.findById(userId);
   
-  if (!user || !user.addresses || addressIndex < 0 || addressIndex >= user.addresses.length) {
+  if (!user || !user.addresses) {
+    throw new Error('User not found');
+  }
+
+  const address = (user.addresses as any).id(addressId);
+  
+  if (!address) {
     throw new Error('Address not found');
   }
 
   const { recipient, phone, country, city, detail, postalCode } = addressData;
 
   // Update only provided fields
-  if (recipient) user.addresses[addressIndex].recipient = recipient;
-  if (phone) user.addresses[addressIndex].phone = phone;
-  if (country) user.addresses[addressIndex].country = country;
-  if (city) user.addresses[addressIndex].city = city;
-  if (detail) user.addresses[addressIndex].detail = detail;
-  if (postalCode) user.addresses[addressIndex].postalCode = postalCode;
+  if (recipient !== undefined) address.recipient = recipient;
+  if (phone !== undefined) address.phone = phone;
+  if (country !== undefined) address.country = country;
+  if (city !== undefined) address.city = city;
+  if (detail !== undefined) address.detail = detail;
+  if (postalCode !== undefined) address.postalCode = postalCode;
 
   await user.save();
 
-  return user.addresses[addressIndex];
+  return address;
 }
 
 /**
- * Delete address
+ * Delete address by addressId
  */
-export async function deleteAddress(userId: string, addressIndex: number) {
+export async function deleteAddress(userId: string, addressId: string) {
   const user = await User.findById(userId);
   
-  if (!user || !user.addresses || addressIndex < 0 || addressIndex >= user.addresses.length) {
+  if (!user || !user.addresses) {
+    throw new Error('User not found');
+  }
+
+  // 使用 findIndex 和 splice 删除
+  const index = user.addresses.findIndex((addr: any) => addr._id.toString() === addressId);
+  
+  if (index === -1) {
     throw new Error('Address not found');
   }
 
-  user.addresses.splice(addressIndex, 1);
+  user.addresses.splice(index, 1);
   await user.save();
 
   return { message: 'Address deleted successfully' };

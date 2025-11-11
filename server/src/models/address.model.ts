@@ -7,10 +7,9 @@ const AddressSchema = new Schema({
   city: { type: String, required: true },
   detail: { type: String, required: true },    
   postalCode: { type: String, required: true }
-}, { _id: false });
-// The option { _id: false } disables automatic generation of _id field for this subdocument schema.
-// This is useful when AddressSchema is used as an embedded document in other models (e.g., User),
-// and you do not need a unique _id for each address instance.
+}, { _id: true });
+// The option { _id: true } enables automatic generation of _id field for this subdocument schema.
+// This allows each address to have a unique identifier for update/delete operations.
 
 export default AddressSchema;
 export { AddressSchema };

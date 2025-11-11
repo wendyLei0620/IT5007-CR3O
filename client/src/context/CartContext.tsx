@@ -31,6 +31,11 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const [items, setItems] = useState<CartProduct[]>(() => {
     if (USE_TEST_DATA) {
+      // 清除旧的 localStorage 数据
+      try {
+        localStorage.removeItem('cr3o_cart');
+      } catch {}
+      
       // 测试数据 - 模拟后端返回的商品
       return [
         {

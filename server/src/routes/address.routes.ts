@@ -12,7 +12,7 @@ const router = Router();
 // Address routes (with JWT authentication)
 router.post('/add', authenticateJWT, addAddressController);          // Add address
 router.get('/', authenticateJWT, getUserAddressesController);        // Get all addresses
-router.put('/:addressIndex', authenticateJWT, updateAddressController); // Update address
-router.delete('/:addressIndex', authenticateJWT, deleteAddressController); // Delete address
+router.put('/:addressId', authenticateJWT, updateAddressController); // Update address by ID
+router.delete('/:addressId', authenticateJWT, deleteAddressController); // Delete address by ID
 
 export default router;

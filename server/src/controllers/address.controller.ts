@@ -69,19 +69,19 @@ export async function getUserAddressesController(req: Request, res: Response) {
  */
 export async function updateAddressController(req: Request, res: Response) {
   const userId = req.user?.id;
-  const { addressIndex } = req.params;
+  const { addressId } = req.params;
   const addressData = req.body;
 
   if (!userId) {
     return res.status(401).json({ ok: false, error: 'Unauthorized' });
   }
 
-  if (addressIndex === undefined || isNaN(Number(addressIndex))) {
-    return res.status(400).json({ ok: false, error: 'Invalid addressIndex' });
+  if (!addressId) {
+    return res.status(400).json({ ok: false, error: 'Invalid addressId' });
   }
 
   try {
-    const address = await updateAddress(userId, Number(addressIndex), addressData);
+    const address = await updateAddress(userId, addressId, addressData);
     res.json({ ok: true, data: address });
   } catch (err: any) {
     console.error('Error updating address:', err);
@@ -97,18 +97,18 @@ export async function updateAddressController(req: Request, res: Response) {
  */
 export async function deleteAddressController(req: Request, res: Response) {
   const userId = req.user?.id;
-  const { addressIndex } = req.params;
+  const { addressId } = req.params;
 
   if (!userId) {
     return res.status(401).json({ ok: false, error: 'Unauthorized' });
   }
 
-  if (addressIndex === undefined || isNaN(Number(addressIndex))) {
-    return res.status(400).json({ ok: false, error: 'Invalid addressIndex' });
+  if (!addressId) {
+    return res.status(400).json({ ok: false, error: 'Invalid addressId' });
   }
 
   try {
-    const result = await deleteAddress(userId, Number(addressIndex));
+    const result = await deleteAddress(userId, addressId);
     res.json({ ok: true, data: result });
   } catch (err: any) {
     console.error('Error deleting address:', err);
