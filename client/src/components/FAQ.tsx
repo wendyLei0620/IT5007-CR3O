@@ -65,7 +65,7 @@ const FAQ: React.FC = () => {
   };
 
   return (
-    <section className="py-16 bg-black text-white">
+    <section id="faq" className="py-16 bg-black text-white">
       <div className="max-w-4xl mx-auto px-6" ref={faqRef}>
         <div className="text-center mb-8">
           <h2

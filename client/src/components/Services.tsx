@@ -23,7 +23,7 @@ const Services = () => {
   ];
 
   return (
-    <section className="py-16 bg-black text-white">
+  <section id="services" className="py-16 bg-black text-white">
       <div className="max-w-7xl mx-auto px-6">
         <div className="text-center mb-16">
           <div className="mb-4">
