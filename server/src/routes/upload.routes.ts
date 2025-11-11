@@ -2,6 +2,7 @@ import { Router } from 'express';
 import multer from 'multer';
 import path from 'path';
 import { uploadModel } from '../controllers/upload.controller.js';
+import { authenticateJWT } from '../middlewares/auth.middleware.js';
 
 const router = Router();
 const UPLOAD_DIR = process.env.UPLOAD_DIR || '/usr/src/app/uploads';
@@ -15,6 +16,6 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage, limits: { fileSize: 200 * 1024 * 1024 } });
 
-router.post('/', upload.single('model'), uploadModel);
+router.post('/', authenticateJWT, upload.single('model'), uploadModel);
 
 export default router;

@@ -4,10 +4,9 @@ import axios from 'axios';
 import FormData from 'form-data';
 import * as IORedis from 'ioredis';
 import { Worker, Job } from 'bullmq';
+import Order from '../models/order.model.js';
 
 const UPLOAD_DIR = process.env.UPLOAD_DIR || '/usr/src/app/uploads/gcode';
-const DEFAULT_OCTO = process.env.OCTOPRINT_URL || 'http://octopi.local';
-const DEFAULT_API_KEY = process.env.OCTOPRINT_API_KEY || '';
 const REDIS_URL = process.env.REDIS_URL || 'redis://redis:6379';
 const redisClient = new (IORedis as any)(REDIS_URL);
 
@@ -19,6 +18,8 @@ async function uploadAndStartPrint(filename: string, octoUrl: string, apiKey: st
     // await job.updateProgress({ stage: 'upload', percent: 0 });
     const form  = new FormData();
     form.append('file', fs.createReadStream(filePath));
+    form.append('select', 'true');
+    form.append('print', 'true');
 
     const uploadUrl = `${octoUrl.replace(/\/$/, '')}/api/files/local`;
     const uploadRes = await axios.post(uploadUrl, form, {
@@ -30,20 +31,12 @@ async function uploadAndStartPrint(filename: string, octoUrl: string, apiKey: st
         maxBodyLength: Infinity,
         timeout: 120000
     });
+    
+    // get gcodePath from response
+    const gcodePath = uploadRes.data?.files?.local?.path || uploadRes.data?.files?.local?.name || filename;
+    const remotePath = uploadRes.data?.files?.local?.refs?.resource || `${octoUrl}/api/files/local/${gcodePath}`;
 
-    // await job.updateProgress({ stage: 'upload', percent: 50 });
-
-    const remotePath = uploadRes.data?.files?.[0]?.path || uploadRes.data?.name || path.basename(filePath);
-    // start print
-    const selectUrl = `${octoUrl.replace(/\/$/, '')}/api/files/local/${encodeURIComponent(remotePath)}`;
-    await axios.post(selectUrl, { command: 'select', print: true }, {
-        headers: {'Content-Type': 'application/json', 'X-Api-Key': apiKey },
-        timeout: 30000
-    });
-
-    // await job.updateProgress({ stage: 'printing', percent: 0 });
-
-    return { remotePath, uploadRes: uploadRes.data };
+    return { remotePath, gcodePath, uploadRes: uploadRes.data };
 }
 
 // Monitor OctoPrint job progress and publish updates via Redis + BullMQ job.updateProgress
@@ -109,12 +102,17 @@ function parseRedis(url?: string) {
 const redisCfg = parseRedis(process.env.REDIS_URL || process.env.REDIS || undefined);
 
 const worker = new Worker('print-jobs', async (job: Job) => {
-    const { filename, octoUrl, apiKey } = job.data as { filename: string; octoUrl: string; apiKey: string };
+    const { filename, octoUrl, apiKey, orderId } = job.data as { filename: string; octoUrl: string; apiKey: string; orderId?: string };
     try {
     await job.updateProgress({ stage: 'starting', percent: 0 });
     const res = await uploadAndStartPrint(filename, octoUrl, apiKey, job);
     // upload + select 完成，开始监控 OctoPrint 打印进度
     const monitorResult = await monitorOctoPrintJob(job, octoUrl, apiKey, { pollMs: 4000, timeoutMs: 2000 * 60 * 60 });
+
+    // update order status after print completed
+    if (orderId && monitorResult.ok) {
+        await Order.findByIdAndUpdate(orderId, { status: 'finished printing', updatedAt: new Date() });
+    }
     // 将 upload 返回与监控结果合并返回给 job.returnvalue
     return { ok: true, remotePath: res.remotePath, monitor: monitorResult };
   } catch (err) {

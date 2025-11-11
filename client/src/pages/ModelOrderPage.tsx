@@ -13,7 +13,7 @@ const ModelOrderPage: React.FC = () => {
   const [error, setError] = useState('');
   const [price, setPrice] = useState<number | null>(null);
   const [material, setMaterial] = useState('PLA');
-  const [color, setColor] = useState('#22D3EE');
+  const [color, setColor] = useState('#FFFFFF');
   const [pickerOpen, setPickerOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
 
@@ -41,7 +41,7 @@ const ModelOrderPage: React.FC = () => {
     const height = canvasRef.current.clientHeight || 600;
 
     const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
-    camera.position.set(0, 0, 5);
+    camera.position.set(5, 5, 5);  // 改为对角线位置以获得更好的初始视角
     cameraRef.current = camera;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -52,19 +52,52 @@ const ModelOrderPage: React.FC = () => {
     canvasRef.current.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+    // 改进光源设置 - 使用更好的照明方案
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
     scene.add(ambientLight);
 
-    const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
-    directionalLight.position.set(5, 5, 5);
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 0.7);
+    directionalLight.position.set(10, 10, 10);  // 更远的光源位置
+    directionalLight.castShadow = true;
     scene.add(directionalLight);
+    
+    // 添加补光
+    const backLight = new THREE.DirectionalLight(0xffffff, 0.3);
+    backLight.position.set(-5, -5, -5);
+    scene.add(backLight);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.autoRotate = false;
+    controls.enableZoom = true;
+    controls.enablePan = true;
+    controls.enableRotate = true;
+    
+    // 关键改动：不固定target，让它自动适应模型
+    if (modelRef.current) {
+      const box = new THREE.Box3().setFromObject(modelRef.current);
+      const center = box.getCenter(new THREE.Vector3());
+      controls.target.copy(center);
+      
+      // 根据模型大小调整初始相机距离
+      const size = box.getSize(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z);
+      const fov = camera.fov * (Math.PI / 180);
+      let cameraZ = Math.abs(maxDim / 2 / Math.tan(fov / 2));
+      cameraZ *= 1.5;
+      
+      camera.position.set(cameraZ, cameraZ, cameraZ);
+      camera.lookAt(center);
+    }
+    
+    controls.autoRotateSpeed = 0;
+    controls.update();
     controlsRef.current = controls;
 
-    const gridHelper = new THREE.GridHelper(10, 10, 0x444444, 0x222222);
-    scene.add(gridHelper);
+    // 移除GridHelper，只显示纯空间
+    // const gridHelper = new THREE.GridHelper(10, 10, 0x444444, 0x222222);
+    // scene.add(gridHelper);
 
     if (modelRef.current) {
       scene.add(modelRef.current);
@@ -129,22 +162,25 @@ const ModelOrderPage: React.FC = () => {
         shininess: 200,
       });
       const mesh = new THREE.Mesh(geometry, mat);
-
+      
+      // 只做缩放，不改变位置
       const box = new THREE.Box3().setFromObject(mesh);
       const size = box.getSize(new THREE.Vector3());
       const maxDim = Math.max(size.x, size.y, size.z) || 1;
       const scale = 3 / maxDim;
       mesh.scale.multiplyScalar(scale);
 
-      modelRef.current = mesh;
+      modelRef.current = mesh as any;
 
       setModelLoaded(true);
       setLoading(false);
 
       setTimeout(() => {
         if (sceneRef.current && modelRef.current) {
-          // remove previous meshes (except helpers) to avoid duplicates
-          sceneRef.current.children = sceneRef.current.children.filter(child => !(child instanceof THREE.Mesh));
+          // remove previous meshes (keep only lights)
+          sceneRef.current.children = sceneRef.current.children.filter(child => 
+            child instanceof THREE.Light
+          );
           sceneRef.current.add(modelRef.current);
         }
       }, 100);
@@ -155,7 +191,7 @@ const ModelOrderPage: React.FC = () => {
 
   // Update model color
   useEffect(() => {
-    if (modelRef.current) {
+    if (modelRef.current && modelRef.current instanceof THREE.Mesh) {
       (modelRef.current.material as THREE.MeshPhongMaterial).color.set(color);
     }
   }, [color]);
@@ -218,7 +254,7 @@ const ModelOrderPage: React.FC = () => {
         body: upForm,
       });
       const upJson = await upRes.json();
-      if (!upRes.ok) throw new Error(upJson?.message || 'Upload failed');
+      if (!upRes.ok) throw new Error(upJson?.message || 'Please login!');
 
       const uploadedFilename = upJson.filename;
       if (!uploadedFilename) throw new Error('Upload did not return a filename');
@@ -309,7 +345,7 @@ const ModelOrderPage: React.FC = () => {
           <h1 className="text-3xl font-bold mb-4">3D Print Your Model</h1>
 
           <div className="grid md:grid-cols-3 gap-6 h-[calc(100%-4rem)]">
-            <div className="md:col-span-2 bg-gray-900 rounded-lg p-6 border border-gray-800 flex flex-col h-full">
+            <div className="md:col-span-2 gradient-card flex flex-col h-full">
               <h2 className="text-xl font-semibold mb-4">Model Preview</h2>
 
               {!modelLoaded ? (
@@ -333,7 +369,7 @@ const ModelOrderPage: React.FC = () => {
               )}
             </div>
 
-            <div className="md:col-span-1 bg-gray-900 rounded-lg p-6 border border-gray-800 flex flex-col h-full overflow-hidden">
+            <div className="md:col-span-1 gradient-card flex flex-col h-full overflow-hidden">
               <h2 className="text-xl font-semibold mb-4">Order Details</h2>
 
               {error && <div className="mb-4 bg-red-900/50 border border-red-700 text-red-300 px-4 py-3 rounded-lg text-sm">{error}</div>}
