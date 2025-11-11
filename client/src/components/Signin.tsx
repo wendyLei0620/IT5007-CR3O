@@ -162,7 +162,7 @@ const SignIn: React.FC = () => {
               <div className="form-inp-wrapper">
                 <input
                   type="email"
-                  placeholder="Username"
+                  placeholder="Email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -171,7 +171,7 @@ const SignIn: React.FC = () => {
               <div className="form-inp-wrapper">
                 <input
                   type="password"
-                  placeholder="Email"
+                  placeholder="Password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}

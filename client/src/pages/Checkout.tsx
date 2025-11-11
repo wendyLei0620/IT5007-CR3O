@@ -20,7 +20,6 @@ const Checkout: React.FC = () => {
   
   // Section collapse states
   const [personalOpen, setPersonalOpen] = useState(true);
-  // const [shippingOpen, setShippingOpen] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
 
   const shipping = items.length > 0 ? 10.85 : 0;
@@ -274,7 +273,6 @@ const Checkout: React.FC = () => {
                   <button
                     onClick={() => {
                       setPersonalOpen(false);
-                      // setShippingOpen(true);
                     }}
                     className="mt-6 px-6 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
                   >

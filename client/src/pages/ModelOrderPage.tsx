@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+import { Toast } from '../components/Toast';
 
 const ModelOrderPage: React.FC = () => {
   const navigate = useNavigate();
@@ -16,6 +17,10 @@ const ModelOrderPage: React.FC = () => {
   const [color, setColor] = useState('#FFFFFF');
   const [pickerOpen, setPickerOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
+  const [uploadedFilename, setUploadedFilename] = useState<string>('');
+  const [gcodePath, setGcodePath] = useState<string>('');
+  const [toastMessage, setToastMessage] = useState<string>('');
+  const [toastType, setToastType] = useState<'success' | 'error' | 'info'>('info');
 
   const canvasRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
@@ -219,12 +224,20 @@ const ModelOrderPage: React.FC = () => {
 
       // 3. 创建FormData并添加所有数据
       const formData = new FormData();
-      formData.append('model', modelFile);
       formData.append('thumbnail', blob, 'thumbnail.png'); // 二进制截图
       formData.append('material', material);
       formData.append('color', color);
       formData.append('quantity', quantity.toString());
       formData.append('price', (price * quantity).toString());
+      
+
+      // 添加文件名和 gcode 路径（指向后端已有的文件）
+      if (uploadedFilename) {
+        formData.append('name', uploadedFilename);
+      }
+      if (gcodePath) {
+        formData.append('gcodeLocalName', gcodePath);
+      }
 
       const response = await fetch('/api/cart/add', {
         method: 'POST',
@@ -237,7 +250,10 @@ const ModelOrderPage: React.FC = () => {
       const data = await response.json();
 
       if (response.ok) {
-        alert('Item added to cart!');
+        setToastMessage('Item added to cart!');
+        setToastType('success');
+        // Clear toast after 3 seconds
+        setTimeout(() => setToastMessage(''), 3000);
       } else {
         setError(data.error || 'Failed to add to cart');
       }
@@ -271,14 +287,15 @@ const ModelOrderPage: React.FC = () => {
       const upJson = await upRes.json();
       if (!upRes.ok) throw new Error(upJson?.message || 'Please login!');
 
-      const uploadedFilename = upJson.filename;
-      if (!uploadedFilename) throw new Error('Upload did not return a filename');
+      const uploadedFilenameValue = upJson.filename;
+      if (!uploadedFilenameValue) throw new Error('Upload did not return a filename');
+      setUploadedFilename(uploadedFilenameValue);
 
       // 2. request price estimation and slicing (body: { filename })
       const sliceRes = await fetch('/api/slice', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ filename: uploadedFilename}),
+        body: JSON.stringify({ filename: uploadedFilenameValue}),
       });
       const sliceJson = await sliceRes.json();
       if (!sliceRes.ok) throw new Error(sliceJson?.message || 'Slicing failed');
@@ -300,6 +317,12 @@ const ModelOrderPage: React.FC = () => {
         const priceFromResp = result?.price ?? null;
 
         if (priceFromResp != null) {
+          // 提取 gcode 路径的最后一个 / 后面的部分
+          const gcodePath = result?.gcodePath ?? '';
+          if (gcodePath) {
+            const gcodeFilename = gcodePath.substring(gcodePath.lastIndexOf('/') + 1);
+            setGcodePath(gcodeFilename);
+          }
           setPrice(Number(priceFromResp) * quantity);
           setLoading(false);
           return;
@@ -315,6 +338,11 @@ const ModelOrderPage: React.FC = () => {
           // 任务已完成但未直接包含 price（保险起见再次检查）
           const finalPrice = result.price ?? null;
           if (finalPrice != null) {
+            const gcodePath = result?.gcodePath ?? '';
+            if (gcodePath) {
+              const gcodeFilename = gcodePath.substring(gcodePath.lastIndexOf('/') + 1);
+              setGcodePath(gcodeFilename);
+            }
             setPrice(Number(finalPrice) * quantity);
             setLoading(false);
             return; 
@@ -340,6 +368,15 @@ const ModelOrderPage: React.FC = () => {
 
   return (
     <div className="h-screen bg-black text-white flex flex-col overflow-hidden">
+      {toastMessage && (
+        <Toast
+          message={toastMessage}
+          type={toastType}
+          duration={3000}
+          onClose={() => setToastMessage('')}
+        />
+      )}
+
       <header className="bg-gray-900 py-4 px-6 border-b border-gray-800 flex-shrink-0">
         <div className="max-w-7xl mx-auto flex justify-between items-center">
           <button
