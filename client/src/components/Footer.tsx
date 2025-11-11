@@ -2,7 +2,7 @@
 
 const Footer = () => {
   return (
-    <footer className="bg-black text-white py-12">
+  <footer id="footer" className="bg-black text-white py-12">
       {/* Social Links Card CSS */}
       <style>{`
         .social-card {

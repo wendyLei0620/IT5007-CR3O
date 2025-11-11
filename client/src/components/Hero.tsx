@@ -17,7 +17,7 @@ const Hero: React.FC = () => {
   }, []);
 
   return (
-    <section className="relative w-full flex items-center justify-center overflow-hidden hero-section bg-black">
+  <section id="home" className="relative w-full flex items-center justify-center overflow-hidden hero-section bg-black">
       {/* Content */}
       <div className="relative flex items-center justify-between w-full h-full" style={{ zIndex: 2 }}>
         <div className="max-w-7xl mx-auto px-6 w-full flex items-center justify-between gap-12">

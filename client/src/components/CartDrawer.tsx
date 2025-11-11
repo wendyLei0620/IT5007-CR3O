@@ -19,13 +19,13 @@ const CartDrawer: React.FC<{ open: boolean; onClose: () => void }> = ({ open, on
           </button>
         </div>
 
-        <div className="flex-1 overflow-auto p-4 space-y-4">
+  <div className="flex-1 overflow-auto p-6 space-y-6">
           {items.length === 0 ? (
             <div className="text-gray-400">Your cart is empty.</div>
           ) : (
             items.map((it) => (
-              <div key={it.id} className="flex items-center justify-between bg-black/40 p-3 rounded">
-                <div className="flex items-center gap-3">
+              <div key={it.id} className="flex items-center justify-between bg-black/40 p-4 rounded-lg">
+                <div className="flex items-center gap-5">
                   {it.thumbnail ? (
                     <img src={it.thumbnail} alt={it.title} className="w-16 h-16 object-cover rounded" />
                   ) : (
@@ -37,8 +37,8 @@ const CartDrawer: React.FC<{ open: boolean; onClose: () => void }> = ({ open, on
                   </div>
                 </div>
 
-                <div className="flex flex-col items-end gap-2">
-                  <input type="number" min={1} value={it.qty} onChange={(e) => updateQty(it.id, Number(e.target.value))} className="w-20 p-1 rounded bg-gray-800 text-white text-center" />
+                <div className="flex flex-col items-end gap-3">
+                  <input type="number" min={1} value={it.qty} onChange={(e) => updateQty(it.id, Number(e.target.value))} className="w-20 p-2 rounded bg-gray-800 text-white text-center" />
                   <button onClick={() => removeItem(it.id)} className="text-sm text-red-400 hover:underline">Remove</button>
                 </div>
               </div>
@@ -46,12 +46,13 @@ const CartDrawer: React.FC<{ open: boolean; onClose: () => void }> = ({ open, on
           )}
         </div>
 
-        <div className="p-4 border-t border-gray-800">
+        <div className="p-6 border-t border-gray-800">
+          <div className="mb-4" />
           <div className="flex justify-between text-gray-400 mb-2">Subtotal</div>
           <div className="flex justify-between font-bold text-lg mb-4">${subtotal().toFixed(2)}</div>
           <div className="flex gap-2">
             <button onClick={() => { clear(); onClose(); }} className="flex-1 py-2 bg-gray-700 rounded hover:bg-gray-600">Clear</button>
-            <button onClick={() => alert('Proceed to checkout (placeholder)')} className="flex-1 py-2 bg-cyan-400 text-black rounded hover:scale-105">Checkout</button>
+            <button onClick={() => alert('Proceed to checkout (placeholder)')} className="flex-1 py-2 bg-cyan-400 text-black rounded hover:scale-105">Proceed to checkout</button>
           </div>
         </div>
       </div>

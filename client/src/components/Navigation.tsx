@@ -1,22 +1,46 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { ShoppingCart, Upload, LogOut } from 'lucide-react';
+import { Upload, LogOut, ShoppingCart, X } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import CartDrawer from './CartDrawer';
 
+
+import {
+  PawPrint,
+  Landmark,
+  Palette,
+  Car,
+  Bug,
+  Landmark as Heritage,
+  Laptop2,
+  Shirt,
+  Utensils,
+  Sofa,
+  Music2,
+  Leaf,
+  Newspaper,
+  User,
+  Plane,
+  FlaskConical,
+  Dumbbell,
+  Shield,
+} from 'lucide-react';
 
 const navItems = [
   { label: "Home", href: "#home" },
-  { label: "Gallery", href: "#gallery" },
+  { label: "Explore", href: "#explore" },
   { label: "Services", href: "#services" },
   { label: "FAQ", href: "#faq" },
   { label: "Contact", href: "#contact" },
 ];
 
-const Navigation = ({ onOpenCart }: { onOpenCart?: () => void }) => {
+const Navigation = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [galleryModalOpen, setGalleryModalOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [user, setUser] = useState<any>(null);
   const { count } = useCart();
+  const [cartOpen, setCartOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -75,7 +99,7 @@ const Navigation = ({ onOpenCart }: { onOpenCart?: () => void }) => {
 
   return (
   <nav className="fixed top-0 left-0 right-0 w-full z-40 bg-black/95 backdrop-blur-sm">
-      <div className="max-w-[1920px] mx-auto px-8 lg:px-16">
+  <div className="max-w-[1920px] mx-auto px-8 lg:px-16">
         {/* Desktop Navigation Bar */}
         <div className="h-16 grid grid-cols-3 items-center">
           {/* Left: Logo */}
@@ -87,21 +111,98 @@ const Navigation = ({ onOpenCart }: { onOpenCart?: () => void }) => {
           </div>
           
           {/* Center: Navigation Links */}
-          <div className="hidden md:flex items-center justify-center space-x-8">
-            {navItems.map((item) => (
-              <a 
-                key={item.label}
-                href={item.href}
-                className="text-sm font-zen-dots text-gray-300 hover:text-cyan-400 transition-colors uppercase tracking-widest"
-              >
-                {item.label}
-              </a>
-            ))}
+          <div className="hidden md:flex items-center justify-center h-16">
+            {navItems.map((item) => {
+                if (item.label === 'Explore') {
+                return (
+                  <div className="relative flex items-center h-full" key={item.label}>
+                    <button
+                      className="text-sm font-zen-dots text-gray-300 hover:text-cyan-400 transition-colors uppercase tracking-widest flex items-center h-full px-6"
+                      onClick={() => setGalleryModalOpen(true)}
+                      style={{ background: 'none', border: 'none', cursor: 'pointer' }}
+                    >
+                      {item.label}
+                    </button>
+                    {galleryModalOpen && (
+                      <>
+                        <div 
+                          className="fixed inset-0 z-40 pointer-events-none" 
+                        />
+                        <div className="absolute left-0 top-full z-50 w-[600px] border-white rounded-lg shadow-xl backdrop-blur-lg pointer-events-auto" style={{ background: '#22272b', fontFamily: 'Space Grotesk, sans-serif', padding: '24px', maxHeight: '450px', overflowY: 'hidden' }}>
+                          <div className="absolute top-6 right-6 cursor-pointer" onClick={() => setGalleryModalOpen(false)}>
+                            <X className="w-5 h-5 text-gray-300 hover:text-white transition-colors" />
+                          </div>
+                          <div className="w-full" style={{ background: '#22272b', fontFamily: 'Space Grotesk, sans-serif' }}>
+                            <div className="grid grid-cols-2 gap-x-6 gap-y-3 pr-6">
+                              {[
+                                { label: 'Animals & Pets', icon: <PawPrint className="w-5 h-5 text-white" /> },
+                                { label: 'Architecture', icon: <Landmark className="w-5 h-5 text-white" /> },
+                                { label: 'Art & Abstract', icon: <Palette className="w-5 h-5 text-white" /> },
+                                { label: 'Cars & Vehicles', icon: <Car className="w-5 h-5 text-white" /> },
+                                { label: 'Characters & Creatures', icon: <Bug className="w-5 h-5 text-white" /> },
+                                { label: 'Cultural Heritage & History', icon: <Heritage className="w-5 h-5 text-white" /> },
+                                { label: 'Electronics & Gadgets', icon: <Laptop2 className="w-5 h-5 text-white" /> },
+                                { label: 'Fashion & Style', icon: <Shirt className="w-5 h-5 text-white" /> },
+                                { label: 'Food & Drink', icon: <Utensils className="w-5 h-5 text-white" /> },
+                                { label: 'Furniture & Home', icon: <Sofa className="w-5 h-5 text-white" /> },
+                                { label: 'Music', icon: <Music2 className="w-5 h-5 text-white" /> },
+                                { label: 'Nature & Plants', icon: <Leaf className="w-5 h-5 text-white" /> },
+                                { label: 'News & Politics', icon: <Newspaper className="w-5 h-5 text-white" /> },
+                                { label: 'People', icon: <User className="w-5 h-5 text-white" /> },
+                                { label: 'Places & Travel', icon: <Plane className="w-5 h-5 text-white" /> },
+                                { label: 'Science & Technology', icon: <FlaskConical className="w-5 h-5 text-white" /> },
+                                { label: 'Sports & Fitness', icon: <Dumbbell className="w-5 h-5 text-white" /> },
+                                { label: 'Weapons & Military', icon: <Shield className="w-5 h-5 text-white" /> },
+                              ].map(({ label, icon }) => (
+                                <button
+                                  key={label}
+                                  className="flex items-center gap-2 w-full text-left px-3 py-2 rounded text-white hover:text-blue-400 font-medium text-sm transition-colors"
+                                  style={{ fontFamily: 'Space Grotesk, sans-serif', background: 'none' }}
+                                  onClick={() => { setGalleryModalOpen(false); }}
+                                >
+                                  {icon}
+                                  <span>{label}</span>
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                );
+              }
+              // Home/FAQ/Services/Contact锚点跳转
+              let onClick: (() => void) | undefined = undefined;
+              if (item.label === 'Home') onClick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+              if (item.label === 'FAQ') onClick = () => document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth' });
+              if (item.label === 'Services') onClick = () => document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' });
+              if (item.label === 'Contact') onClick = () => document.getElementById('footer')?.scrollIntoView({ behavior: 'smooth' });
+              return (
+                <button
+                  key={item.label}
+                  className="text-sm font-zen-dots text-gray-300 hover:text-cyan-400 transition-colors uppercase tracking-widest flex items-center h-full px-6"
+                  onClick={onClick}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer' }}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
           </div>
+
 
           {/* Right: Menu, Cart & Sign In */}
           <div className="flex items-center justify-end space-x-6 pr-0 lg:pr-8">
-
+            {/* Upload Icon (left of SignIn) */}
+            <button
+              className="flex items-center px-3 py-2 text-white hover:text-blue-500"
+              title="Upload Model"
+              onClick={() => navigate('/model-order/test123')}
+              style={{ background: 'none', border: 'none' }}
+            >
+              <Upload className="w-6 h-6" />
+            </button>
             {/* Sign in button OR User Avatar */}
             {user ? (
               // Logged in - Show avatar with dropdown
@@ -152,22 +253,21 @@ const Navigation = ({ onOpenCart }: { onOpenCart?: () => void }) => {
                 Sign In
               </button>
             )}
-
-            {/* Cart opens right-side drawer (lifted to App via onOpenCart prop) */}
-            <div className="relative">
-              <button
-                onClick={() => (onOpenCart ? onOpenCart() : navigate('/checkout'))}
-                className="text-gray-300 hover:text-cyan-400 transition-colors"
-                aria-label="Shopping cart"
-              >
-                <ShoppingCart className="w-5 h-5" />
-              </button>
+            {/* Cart Icon (right of SignIn) */}
+            <button
+              className="relative flex items-center px-3 py-2 text-white hover:text-cyan-400 font-zen-dots"
+              title="Cart"
+              onClick={() => setCartOpen(true)}
+              style={{ background: 'none', border: 'none' }}
+            >
+              <ShoppingCart className="w-6 h-6 mr-2" />
               {count() > 0 && (
-                <span className="absolute -top-2 -right-2 inline-flex items-center justify-center px-2 py-1 text-xs font-bold rounded-full bg-cyan-400 text-black">
+                <span className="absolute -top-2 -right-2 inline-flex items-center justify-center px-2 py-1 text-xs font-bold rounded-full bg-cyan-400 text-black font-zen-dots">
                   {count()}
                 </span>
               )}
-            </div>
+            </button>
+            <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
           </div>
         </div>
 
@@ -238,5 +338,5 @@ const Navigation = ({ onOpenCart }: { onOpenCart?: () => void }) => {
   );
 };
 
-export default Navigation;
 
+export default Navigation;
