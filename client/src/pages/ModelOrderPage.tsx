@@ -220,6 +220,11 @@ const ModelOrderPage: React.FC = () => {
         return;
       }
 
+      // ← 强制渲染一帧
+      if (sceneRef.current && cameraRef.current && rendererRef.current) {
+        rendererRef.current.render(sceneRef.current, cameraRef.current);
+      }
+
       const thumbnailDataUrl = canvas.toDataURL('image/png');
 
       // 2. 将Data URL转换为Blob（二进制）
