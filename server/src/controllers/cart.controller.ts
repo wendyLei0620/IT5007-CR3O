@@ -29,10 +29,21 @@ export async function addToCartController(req: Request, res: Response) {
     });
   }
 
+  //将字符串转换为数字
+  const priceNum = parseFloat(price);
+  const quantityNum = quantity ? parseInt(quantity, 10) : 1;  // ← 添加这行
+  
   // Validate price
-  if (typeof price !== 'number' || price < 0) {
+  if (isNaN(priceNum) || priceNum < 0) {
     return res.status(400).json({
       ok: false, error: 'Price must be a non-negative number'
+    });
+  }
+
+    // Validate quantity
+  if (isNaN(quantityNum) || quantityNum < 1) {
+    return res.status(400).json({
+      ok: false, error: 'Quantity must be a positive number'
     });
   }
 
@@ -60,13 +71,13 @@ export async function addToCartController(req: Request, res: Response) {
       name,
       material,
       color,
-      price,
+      price: priceNum,
       imageUrl,
       gcodeLocalName  // ← 保存到 product model
     });
     
     // 3. add to cart
-    const cart = await addToCart(userId, productId, quantity || 1);
+    const cart = await addToCart(userId, productId, quantityNum);
     res.json({ ok: true, data: { cart } });
   } catch (err) {
     console.error('Error adding to cart:', err);
