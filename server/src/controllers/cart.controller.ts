@@ -11,7 +11,9 @@ import { Material } from '../models/product.model.js';
  * @param res - Express response object
  * @returns 
  */
+
 export async function addToCartController(req: Request, res: Response) {
+  
   const userId = req.user?.id;
   const { name, material, color, price, quantity, gcodeLocalName } = req.body;
   const files = req.files as { [fieldname: string]: Express.Multer.File[] } | undefined;
@@ -66,6 +68,7 @@ export async function addToCartController(req: Request, res: Response) {
   try {
     // 1. 接收 Blob，转成 Buffer，上传到 S3，获得 imageUrl
     const imageUrl = await uploadThumbnail(thumbnailFile.buffer, userId);
+    console.log('--- S3 Upload Success! Image URL:', imageUrl);
 
     // 2. 创建产品，保存 imageUrl 和 gcodeLocalName
     const productId = await createProduct(userId, {
@@ -77,8 +80,15 @@ export async function addToCartController(req: Request, res: Response) {
       gcodeLocalName  // ← 保存到 product model
     });
     
+    if (!productId) {
+        throw new Error('Database failed to create product entry.'); // 抛出错误，让 catch 捕获
+    }
+    console.log('--- Create Product Success! Product ID:', productId);
+    
     // 3. add to cart
     const cart = await addToCart(userId, productId, quantityNum);
+    console.log('--- Add to Cart Success!', cart);
+
     res.json({ ok: true, data: { cart } });
   } catch (err) {
     console.error('Error adding to cart:', err);
