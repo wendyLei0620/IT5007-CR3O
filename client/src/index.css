@@ -145,6 +145,13 @@ body::-webkit-scrollbar {
     @apply bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent;
   }
   
+  /* SplitText 动效样式 */
+  .split-char,
+  .split-word,
+  .split-line {
+    display: inline-block;
+  }
+  
   /* Hero 区域使用 CSS 变量来锁定初始视口高度 */
   .hero-section {
     height: var(--hero-height, 100vh);

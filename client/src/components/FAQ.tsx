@@ -65,7 +65,77 @@ const FAQ: React.FC = () => {
   };
 
   return (
-    <section className="py-16 bg-black text-white">
+    <section id="faq" className="py-16 bg-black text-white">
+      <style>{`
+        @keyframes rotation_9018 {
+          0% {
+            transform: rotate(0deg);
+          }
+          100% {
+            transform: rotate(360deg);
+          }
+        }
+
+        .faq-card {
+          position: relative;
+          overflow: hidden;
+          background: #1a1a1a;
+          border-radius: 12px;
+          box-shadow: 0px 0px 3px 1px rgba(0, 0, 0, 0.5);
+          transition: all 300ms ease;
+        }
+
+        .faq-card::before {
+          opacity: 0;
+          content: '';
+          position: absolute;
+          display: block;
+          width: 200%;
+          height: 200%;
+          background: linear-gradient(45deg, transparent 30%, rgba(6, 182, 212, 0.8) 50%, rgba(255, 255, 255, 1) 65%, rgba(6, 182, 212, 0.8) 80%, transparent 100%);
+          transition: opacity 300ms;
+          animation: rotation_9018 4s infinite linear;
+          animation-play-state: paused;
+          z-index: 0;
+          filter: blur(30px);
+          top: -50%;
+          left: -50%;
+          pointer-events: none;
+        }
+
+        .faq-card:hover::before {
+          opacity: 1;
+          animation-play-state: running;
+        }
+
+        .faq-card button:hover::before {
+          opacity: 1;
+          animation-play-state: running;
+        }
+
+        .faq-card.open::before {
+          opacity: 1;
+          animation-play-state: running;
+        }
+
+        .faq-card::after {
+          position: absolute;
+          content: '';
+          display: block;
+          inset: 1px;
+          background: #1a1a1a;
+          border-radius: 11px;
+          z-index: 1;
+          pointer-events: none;
+        }
+
+        .faq-card-content {
+          position: relative;
+          z-index: 2;
+          width: 100%;
+        }
+      `}</style>
+
       <div className="max-w-4xl mx-auto px-6" ref={faqRef}>
         <div className="text-center mb-8">
           <h2
@@ -87,79 +157,89 @@ const FAQ: React.FC = () => {
           {faqs.map((faq, index) => {
             const open = openIndex === index;
             return (
-              <div key={index} className="relative">
-                <div className="w-full h-full">
-                  <div className="p-0">
-                    <button
-                      className="w-full text-left p-6 relative group focus:outline-none"
-                      onClick={() => setOpenIndex(open ? null : index)}
-                      aria-expanded={open}
-                      aria-controls={`faq-content-${index}`}
+              <div key={index} className={`faq-card ${open ? 'open' : ''}`}>
+                <div className="faq-card-content">
+                  <button
+                    className="w-full text-left p-6 focus:outline-none"
+                    onClick={() => setOpenIndex(open ? null : index)}
+                    aria-expanded={open}
+                    aria-controls={`faq-content-${index}`}
+                    style={{
+                      background: "transparent",
+                      border: "none",
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: "12px",
+                    }}
+                  >
+                    <h3
+                      className="text-lg font-semibold text-white hover:text-cyan-400 transition-colors flex-1"
+                      style={{
+                        fontFamily: "'Space Grotesk', sans-serif",
+                      }}
                     >
-                      <div className="flex items-center justify-between">
-                        <h3
-                          className="text-lg font-semibold text-white group-hover:text-gray-200"
-                          style={{
-                            fontFamily: "'Space Grotesk', sans-serif",
-                          }}
-                        >
-                          {faq.question}
-                        </h3>
-
-                        <div
-                          className={`transition-transform duration-300 ${
-                            open ? "rotate-180" : ""
-                          }`}
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="20"
-                            height="20"
-                            viewBox="0 0 24 24"
-                            role="img"
-                            aria-label="Toggle"
-                            className="text-white"
-                          >
-                            <path
-                              d="M6 9 L12 15 L18 9"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                        </div>
-                      </div>
-                    </button>
+                      {faq.question}
+                    </h3>
 
                     <div
-                      id={`faq-content-${index}`}
-                      ref={(el: HTMLDivElement | null) => {
-                        contentRefs.current[index] = el;
-                      }}
-                      className="overflow-hidden"
+                      className={`transition-transform duration-300 flex-shrink-0 ${
+                        open ? "rotate-180" : ""
+                      }`}
                       style={{
-                        height: open ? getHeight(index) : "0px",
-                        transition: "height 300ms ease",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
                       }}
                     >
-                      <div
-                        className="px-6 pb-6"
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        role="img"
+                        aria-label="Toggle"
+                        className="text-white"
+                      >
+                        <path
+                          d="M6 9 L12 15 L18 9"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </div>
+                  </button>
+
+                  <div
+                    id={`faq-content-${index}`}
+                    ref={(el: HTMLDivElement | null) => {
+                      contentRefs.current[index] = el;
+                    }}
+                    className="overflow-hidden"
+                    style={{
+                      height: open ? getHeight(index) : "0px",
+                      transition: "height 300ms ease",
+                    }}
+                  >
+                    <div
+                      className="px-6 pb-6"
+                      style={{
+                        opacity: open ? 1 : 0,
+                        transition: "opacity 200ms ease 50ms",
+                      }}
+                    >
+                      <p
+                        className="text-gray-300 leading-relaxed font-light"
                         style={{
-                          opacity: open ? 1 : 0,
-                          transition: "opacity 200ms ease 50ms",
+                          fontFamily: "'Space Grotesk', sans-serif",
                         }}
                       >
-                        <p
-                          className="text-gray-300 leading-relaxed font-light"
-                          style={{
-                            fontFamily: "'Space Grotesk', sans-serif",
-                          }}
-                        >
-                          {faq.answer}
-                        </p>
-                      </div>
+                        {faq.answer}
+                      </p>
                     </div>
                   </div>
                 </div>

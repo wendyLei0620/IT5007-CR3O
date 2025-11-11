@@ -39,34 +39,21 @@ services:
       - ./server/uploads:/usr/src/app/uploads
     restart: unless-stopped
   
-  worker:
-    build: ./server
-    command: npm run start:worker
+  print-worker:
+    build: 
+      context: ./server
+      dockerfile: Dockerfile.printworker
     depends_on:
-      - mongo
       - redis
-      - slicer
-    env_file:
-      - ./server/.env
+      - mongo
     environment:
-      - MONGO_URI=mongodb://mongo:27017/course_project_db
-      - REDIS_URL=redis://redis:6379
-      - MODEL_SLICER_URL=http://slicer:5000
+      REDIS_URL: redis://redis:6379
+      MONGO_URI: mongodb://mongo:27017/course_project_db
+      UPLOAD_DIR: /usr/src/app/uploads
+      OCTOPRINT_URL: http://octopi.local
+      OCTOPRINT_API_KEY: ${OCTOPRINT_API_KEY}
     volumes:
       - ./server/uploads:/usr/src/app/uploads
-    restart: unless-stopped
-  
-  queue-events:
-    build: ./server
-    command: npm run start:queue-events
-    environment:
-      - MONGO_URI=mongodb://mongo:27017/course_project_db
-      - REDIS_URL=redis://redis:6379
-    volumes:
-      - ./server/uploads:/usr/src/app/uploads
-    depends_on:
-      - mongo
-      - redis
   
   slicer:
     build:
