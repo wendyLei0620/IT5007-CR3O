@@ -197,15 +197,13 @@ const SignIn: React.FC = () => {
             </div>
 
             {/* Submit Button */}
-            <div className="mt-5 w-full">
-              <button
-                type="submit"
-                disabled={loading}
-                className="submit-btn w-full text-[#22D3EE] bg-transparent font-semibold text-[16px] py-[14px] px-[13px] border-0 outline outline-1 outline-[#22D3EE] rounded-[8px] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
-              >
-                {loading ? 'Logging in...' : 'Login'}
-              </button>
-            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="submit-btn w-full text-[#22D3EE] bg-transparent font-semibold text-[16px] py-[14px] px-0 border-0 outline outline-1 outline-[#22D3EE] rounded-[8px] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center mt-5 box-border"
+            >
+              {loading ? 'Logging in...' : 'Login'}
+            </button>
 
             {/* Forgot Password */}
             <div className="text-center mt-[10px]">

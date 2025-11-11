@@ -199,7 +199,7 @@ const SignUp: React.FC = () => {
               <div className="form-inp-wrapper">
                 <input
                   type="password"
-                  placeholder="Password"
+                  placeholder="Please enter a 6+ characters password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}

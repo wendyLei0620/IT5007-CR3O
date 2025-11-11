@@ -8,8 +8,8 @@ const images = [
     description: '科技感模型1'
   },
   {
-    image: '/assets/gallery/2.jpg',
-    link: '/assets/gallery/2.jpg',
+    image: '/assets/gallery/2.png',
+    link: '/assets/gallery/2.png',
     title: '3D Model 2',
     description: '3D Mushroom-like Structure'
   },
@@ -44,8 +44,8 @@ const images = [
     description: '科技感模型7'
   },
   {
-    image: '/assets/gallery/8.jpg',
-    link: '/assets/gallery/8.jpg',
+    image: '/assets/gallery/8.png',
+    link: '/assets/gallery/8.png',
     title: '3D Model 8',
     description: '科技感模型8'
   },

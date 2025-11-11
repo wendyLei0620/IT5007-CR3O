@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Upload, LogOut, ShoppingCart, X } from 'lucide-react';
+import { Upload, ShoppingCart, X } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useCartUI } from '../context/CartUIContext';
 
@@ -248,27 +248,54 @@ const Navigation = () => {
 
                 {/* Dropdown menu */}
                 {userMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-56 bg-gray-800 border border-gray-700 rounded-lg shadow-2xl overflow-hidden z-50">
+                  <div className="absolute right-0 mt-2 w-56 bg-gray-800 border border-gray-700 rounded-lg shadow-2xl overflow-hidden z-50" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>
                     <div className="px-4 py-3 border-b border-gray-700">
-                      <p className="text-sm font-semibold text-white">{user.name || 'User'}</p>
-                      <p className="text-xs text-gray-400 truncate">{user.email}</p>
+                      <p className="text-base font-medium text-white" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>{user.name || 'User'}</p>
+                      <p className="text-xs text-gray-400 truncate" style={{ fontFamily: 'Space Grotesk, sans-serif' }}>{user.email}</p>
                     </div>
+                    
+                    {/* Menu Items */}
                     <button
                       onClick={() => {
                         setUserMenuOpen(false);
-                        navigate('/upload');
+                        navigate('/profile');
                       }}
-                      className="w-full text-left px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition-colors flex items-center gap-2"
+                      className="w-full text-left px-4 py-2 text-base text-white hover:bg-gray-700 transition-colors font-medium"
+                      style={{ fontFamily: 'Space Grotesk, sans-serif' }}
                     >
-                      <Upload className="w-4 h-4" />
-                      My Uploads
+                      Profile
                     </button>
                     <button
-                      onClick={handleLogout}
-                      className="w-full text-left px-4 py-2 text-sm text-red-400 hover:bg-gray-700 transition-colors flex items-center gap-2"
+                      onClick={() => {
+                        setUserMenuOpen(false);
+                        navigate('/profile?tab=orders');
+                      }}
+                      className="w-full text-left px-4 py-2 text-base text-white hover:bg-gray-700 transition-colors font-medium"
+                      style={{ fontFamily: 'Space Grotesk, sans-serif' }}
                     >
-                      <LogOut className="w-4 h-4" />
-                      Sign Out
+                      Order History
+                    </button>
+                    <button
+                      onClick={() => {
+                        setUserMenuOpen(false);
+                        navigate('/settings');
+                      }}
+                      className="w-full text-left px-4 py-2 text-base text-white hover:bg-gray-700 transition-colors font-medium"
+                      style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+                    >
+                      Setting
+                    </button>
+                    
+                    {/* Divider */}
+                    <div className="border-t border-gray-700"></div>
+                    
+                    {/* Log Out - Blue */}
+                    <button
+                      onClick={handleLogout}
+                      className="w-full text-left px-4 py-2 text-base text-cyan-400 hover:bg-gray-700 transition-colors font-medium"
+                      style={{ fontFamily: 'Space Grotesk, sans-serif' }}
+                    >
+                      Log Out
                     </button>
                   </div>
                 )}

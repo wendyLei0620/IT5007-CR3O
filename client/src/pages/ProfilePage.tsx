@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 interface User {
   id?: string;
@@ -22,9 +22,18 @@ const mockUser: User = {
 
 const ProfilePage: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(false); // 改成 false，直接跳过 loading
   const [activeTab, setActiveTab] = useState('profile');
+
+  useEffect(() => {
+    // 从 URL 参数读取 tab 参数
+    const tabParam = searchParams.get('tab');
+    if (tabParam === 'orders') {
+      setActiveTab('orders');
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     // 直接使用模拟数据，跳过 API 调用
