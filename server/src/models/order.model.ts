@@ -13,6 +13,7 @@ const OrderSchema = new Schema({
   shippingFee: { type: Number, required: true, min: 0 }, // shipping fee
   tax: { type: Number, required: true, min: 0 },         // tax amount
   totalPrice: { type: Number, required: true, min: 0 }, // total price of order
+  discount: { type: Number, min: 0 },    // discount amount
   status: { 
     type: String, 
     enum: ['pending', 'paid', 'printing','finished printing', 'shipped', 'completed', 'cancelled'], 

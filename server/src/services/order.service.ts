@@ -54,7 +54,8 @@ export async function createOrderFromCart(userId: string, address: any) {
     // TODO: apply discounts, taxes, shipping fees from redis or config
     const shippingFee = 10;
     const tax = subTotal * 0.09; // Example: 9% tax
-    const totalPrice = subTotal + shippingFee + tax;
+    const discount = 0; // Placeholder for discount logic
+    const totalPrice = subTotal + shippingFee + tax - discount;
 
     const order = new Order({
         orderNumber,
@@ -66,6 +67,7 @@ export async function createOrderFromCart(userId: string, address: any) {
         subTotal,
         shippingFee,
         tax,
+        discount,
         totalPrice,
         address,
         status: 'pending'
