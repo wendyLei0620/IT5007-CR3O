@@ -1,4 +1,4 @@
-FROM cura-engine-image:latest
+FROM wendylei/cura-engine-image:latest
 
 USER root
 RUN apt-get update \
