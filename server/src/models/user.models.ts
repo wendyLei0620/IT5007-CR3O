@@ -5,6 +5,7 @@ import {ROLES, EMAIL_PROVIDERS} from '../constants/index.js';
 import AddressSchema from './address.model.js';
 
 export interface IAddress {
+  _id: any; // Mongoose ObjectId
   recipient: string;
   phone: string;
   country: string;
