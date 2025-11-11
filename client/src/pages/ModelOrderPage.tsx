@@ -204,8 +204,23 @@ const ModelOrderPage: React.FC = () => {
 
     setLoading(true);
     try {
+      // 1. 截图模型canvas
+      const canvas = rendererRef.current?.domElement;
+      if (!canvas) {
+        setError('Failed to capture model screenshot');
+        setLoading(false);
+        return;
+      }
+
+      const thumbnailDataUrl = canvas.toDataURL('image/png');
+
+      // 2. 将Data URL转换为Blob（二进制）
+      const blob = await fetch(thumbnailDataUrl).then(r => r.blob());
+
+      // 3. 创建FormData并添加所有数据
       const formData = new FormData();
       formData.append('model', modelFile);
+      formData.append('thumbnail', blob, 'thumbnail.png'); // 二进制截图
       formData.append('material', material);
       formData.append('color', color);
       formData.append('quantity', quantity.toString());
