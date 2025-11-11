@@ -11,7 +11,9 @@ import { Material } from '../models/product.model.js';
  * @param res - Express response object
  * @returns 
  */
+
 export async function addToCartController(req: Request, res: Response) {
+  
   const userId = req.user?.id;
   const { name, material, color, price, quantity, gcodeLocalName } = req.body;
   const files = req.files as { [fieldname: string]: Express.Multer.File[] } | undefined;

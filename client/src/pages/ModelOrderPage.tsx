@@ -224,7 +224,7 @@ const ModelOrderPage: React.FC = () => {
 
       // 3. 创建FormData并添加所有数据
       const formData = new FormData();
-      formData.append('thumbnail', blob, 'thumbnail.png'); // 二进制截图
+      formData.append('thumbnail', blob); // 二进制截图
       formData.append('material', material);
       formData.append('color', color);
       formData.append('quantity', quantity.toString());
