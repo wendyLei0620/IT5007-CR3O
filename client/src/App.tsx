@@ -69,15 +69,19 @@ function AppContent() {
               </div>
             } />
 
-            {/* Sign In - Standalone page (no header/footer) */}
+            {/* Sign In - Standalone page (with header/footer) */}
             <Route path="/signin" element={
               <div className="bg-black text-white min-h-screen">
+                <Navigation />
                 <SignIn />
+                <Footer />
               </div>
             } />
             <Route path="/signup" element={
-              <div className="bg-black text-white">
+              <div className="bg-black text-white min-h-screen">
+                <Navigation />
                 <SignUp />
+                <Footer />
               </div>
             } />
 
