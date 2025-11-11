@@ -18,6 +18,8 @@ const SignIn: React.FC = () => {
     setLoading(true);
 
     try {
+      console.log('📝 Sending login request:', { email, password });
+      
       const response = await fetch('/api/users/login', {
         method: 'POST',
         headers: {
@@ -26,21 +28,36 @@ const SignIn: React.FC = () => {
         body: JSON.stringify({ email, password }),
       });
 
+      console.log('📨 Response status:', response.status);
+      
       const data = await response.json();
+      console.log('📦 Response data:', data);
 
-      if (response.ok && data.success) {
-        // Save token to localStorage
-        localStorage.setItem('token', data.token);
-        localStorage.setItem('user', JSON.stringify(data.user));
+      // 兼容两种格式
+      if (data.ok || data.success) {
+        console.log('✅ Login successful!');
+        
+        // 处理新格式 { ok: true, data: { token, user } }
+        if (data.data && data.data.token) {
+          localStorage.setItem('token', data.data.token);
+          localStorage.setItem('user', JSON.stringify(data.data.user));
+        }
+        // 处理旧格式 { success: true, token, user }
+        else if (data.token) {
+          localStorage.setItem('token', data.token);
+          localStorage.setItem('user', JSON.stringify(data.user));
+        }
         
         // Redirect to the "continue" URL (YouTube-style redirect)
         // Decode in case it's URL-encoded
         const decodedUrl = decodeURIComponent(continueUrl);
         navigate(decodedUrl);
       } else {
+        console.log('❌ Login failed:', data.error);
         setError(data.error || 'Login failed');
       }
     } catch (err) {
+      console.error('🔴 Error:', err);
       setError('Network error. Please try again.');
     } finally {
       setLoading(false);
