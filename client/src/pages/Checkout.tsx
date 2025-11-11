@@ -17,6 +17,8 @@ const Checkout: React.FC = () => {
   const [country, setCountry] = useState('');
   const [sameAddress, setSameAddress] = useState(true);
   const [couponCode, setCouponCode] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   
   // Section collapse states
   const [personalOpen, setPersonalOpen] = useState(true);
@@ -26,10 +28,101 @@ const Checkout: React.FC = () => {
   const discount = 9.0;
   const total = subtotal() + shipping - discount;
 
-  const placeOrder = () => {
-    clear();
-    alert('Order placed! We will email you a receipt shortly.');
-    navigate('/');
+  const placeOrder = async () => {
+    setError('');
+    setLoading(true);
+
+    try {
+      // 验证必填字段
+      if (!firstName || !email || !phone || !mailingAddress || !city || !postCode || !country) {
+        setError('Please fill in all required fields');
+        setLoading(false);
+        return;
+      }
+
+      // 验证购物车不为空
+      if (items.length === 0) {
+        setError('Your cart is empty');
+        setLoading(false);
+        return;
+      }
+
+      const token = localStorage.getItem('token');
+      if (!token) {
+        setError('Please login first');
+        setLoading(false);
+        return;
+      }
+
+      // 调用后端 API 创建订单
+      const response = await fetch('/api/orders/create', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          items: items.map(item => ({
+            productId: item.id,
+            quantity: item.qty,
+          })),
+          shippingAddress: {
+            firstName,
+            email,
+            phone,
+            address: mailingAddress,
+            city,
+            postCode,
+            country,
+          },
+          couponCode: couponCode || undefined,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (data.ok) {
+        // 订单创建成功
+        const orderId = data.data.orderId || data.data._id;
+        
+        // 如果需要支付，调用支付 API
+        if (orderId) {
+          const paymentResponse = await fetch('/api/orders/pay', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              orderId,
+              paymentMethod: 'stripe', // or whatever payment method
+              amount: total,
+            }),
+          });
+
+          const paymentData = await paymentResponse.json();
+          if (paymentData.ok) {
+            // 支付成功
+            alert('Order placed successfully! We will email you a receipt shortly.');
+            clear();
+            navigate('/');
+          } else {
+            setError(paymentData.error || 'Payment failed');
+          }
+        } else {
+          alert('Order created! Please proceed to payment.');
+          clear();
+          navigate('/');
+        }
+      } else {
+        setError(data.error || 'Failed to create order');
+      }
+    } catch (err) {
+      console.error('Error placing order:', err);
+      setError('Network error. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const applyCoupon = () => {
@@ -110,11 +203,18 @@ const Checkout: React.FC = () => {
                 </div>
               </div>
 
+              {error && (
+                <div className="mt-4 bg-red-900/50 border border-red-700 text-red-300 px-3 py-2 rounded-lg text-sm">
+                  {error}
+                </div>
+              )}
+
               <button
                 onClick={placeOrder}
-                className="w-full mt-6 bg-blue-600 text-white text-center py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors"
+                disabled={loading || items.length === 0}
+                className="w-full mt-6 bg-blue-600 text-white text-center py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Place Order
+                {loading ? 'Processing...' : 'Place Order'}
               </button>
 
               <p className="text-xs text-gray-400 mt-4 text-center">

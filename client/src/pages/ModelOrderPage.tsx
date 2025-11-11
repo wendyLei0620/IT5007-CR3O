@@ -5,9 +5,12 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { Toast } from '../components/Toast';
+import { useCart, extractTitleFromFilename } from '../context/CartContext';
+//import { blob } from "stream/consumers";
 
 const ModelOrderPage: React.FC = () => {
   const navigate = useNavigate();
+  const { addItem } = useCart();
   const [modelFile, setModelFile] = useState<File | null>(null);
   const [modelLoaded, setModelLoaded] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -224,19 +227,33 @@ const ModelOrderPage: React.FC = () => {
 
       // 3. 创建FormData并添加所有数据
       const formData = new FormData();
-      formData.append('thumbnail', blob, 'thumbnail.png'); // 二进制截图
+      formData.append('thumbnail', blob); // 二进制截图
       formData.append('material', material);
       formData.append('color', color);
       formData.append('quantity', quantity.toString());
       formData.append('price', (price * quantity).toString());
       
+      console.log('🚀 [handleAddToCart] About to add to cart:');
+      console.log('  uploadedFilename:', uploadedFilename);
+      console.log('  gcodePath:', gcodePath);
+      console.log('  material:', material);
+      console.log('  color:', color);
+      console.log('  price:', price);
+      console.log('  quantity:', quantity);
 
       // 添加文件名和 gcode 路径（指向后端已有的文件）
-      if (uploadedFilename) {
-        formData.append('name', uploadedFilename);
+      if (modelFile.name) {
+        formData.append('name', modelFile.name);
+        console.log('✅ Added name to formData:', modelFile.name);
+      } else {
+        console.log('⚠️  uploadedFilename is empty! NOT sending name field');
       }
+      
       if (gcodePath) {
         formData.append('gcodeLocalName', gcodePath);
+        console.log('✅ Added gcodeLocalName to formData:', gcodePath);
+      } else {
+        console.log('⚠️  gcodePath is empty! NOT sending gcodeLocalName field');
       }
 
       const response = await fetch('/api/cart/add', {
@@ -250,6 +267,37 @@ const ModelOrderPage: React.FC = () => {
       const data = await response.json();
 
       if (response.ok) {
+        // 后端返回的商品数据，添加到本地购物车
+        if (data.item) {
+          // 后端返回完整的商品对象
+          // 优先使用 gcodeLocalName（用户上传的原始文件名），然后是 name，最后是默认值
+          const fileName = modelFile.name || uploadedFilename || data.item.name || '3D Print';
+          const limitedName = extractTitleFromFilename(fileName);
+          
+          addItem({
+            id: data.item.id || Date.now().toString(),
+            title: limitedName,
+            price: price,
+            thumbnail: data.item.thumbnail || thumbnailDataUrl, // 优先使用后端返回的，否则使用本地截图
+            material: material,
+            color: color,
+            name: uploadedFilename,
+            gcodeLocalName: gcodePath || data.item.gcodeLocalName,
+          }, quantity);
+        } else {
+          // 后端没有返回商品对象，自己构造一个
+          addItem({
+            id: Date.now().toString(),
+            title: extractTitleFromFilename(uploadedFilename),
+            price: price,
+            thumbnail: thumbnailDataUrl, // 使用本地截图作为缩略图
+            material: material,
+            color: color,
+            name: uploadedFilename,
+            gcodeLocalName: gcodePath,
+          }, quantity);
+        }
+        
         setToastMessage('Item added to cart!');
         setToastType('success');
         // Clear toast after 3 seconds
