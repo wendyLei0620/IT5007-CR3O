@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Upload, LogOut, ShoppingCart, X } from 'lucide-react';
 import { useCart } from '../context/CartContext';
-import CartDrawer from './CartDrawer';
+import { useCartUI } from '../context/CartUIContext';
 
 
 import {
@@ -40,7 +40,7 @@ const Navigation = () => {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [user, setUser] = useState<any>(null);
   const { count } = useCart();
-  const [cartOpen, setCartOpen] = useState(false);
+  const { setCartOpen } = useCartUI();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -174,7 +174,17 @@ const Navigation = () => {
               }
               // Home/FAQ/Services/Contact锚点跳转
               let onClick: (() => void) | undefined = undefined;
-              if (item.label === 'Home') onClick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+              if (item.label === 'Home') {
+                onClick = () => {
+                  if (location.pathname === '/') {
+                    // 在主页上，scroll 到顶部
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  } else {
+                    // 不在主页上，导航到主页
+                    navigate('/');
+                  }
+                };
+              }
               if (item.label === 'FAQ') onClick = () => document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth' });
               if (item.label === 'Services') onClick = () => document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' });
               if (item.label === 'Contact') onClick = () => document.getElementById('footer')?.scrollIntoView({ behavior: 'smooth' });
@@ -255,10 +265,13 @@ const Navigation = () => {
             )}
             {/* Cart Icon (right of SignIn) */}
             <button
-              className="relative flex items-center px-3 py-2 text-white hover:text-cyan-400 font-zen-dots"
+              className="relative flex items-center px-3 py-2 text-white hover:text-cyan-400 font-zen-dots z-20 cursor-pointer"
               title="Cart"
-              onClick={() => setCartOpen(true)}
-              style={{ background: 'none', border: 'none' }}
+              onClick={() => {
+                console.log('Cart button clicked');
+                setCartOpen(true);
+              }}
+              style={{ background: 'none', border: 'none', cursor: 'pointer' }}
             >
               <ShoppingCart className="w-6 h-6 mr-2" />
               {count() > 0 && (
@@ -267,7 +280,6 @@ const Navigation = () => {
                 </span>
               )}
             </button>
-            <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
           </div>
         </div>
 
