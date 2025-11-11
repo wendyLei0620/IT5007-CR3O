@@ -14,7 +14,8 @@ import { Material } from '../models/product.model.js';
 export async function addToCartController(req: Request, res: Response) {
   const userId = req.user?.id;
   const { name, material, color, price, quantity, gcodeLocalName } = req.body;
-  const screenshotFile = req.file; // multer 处理的 Blob 文件
+  const files = req.files as { [fieldname: string]: Express.Multer.File[] } | undefined;
+  const thumbnailFile = files?.thumbnail?.[0];
 
   if (!userId || !name || !material || !color || price === undefined) {
     return res.status(400).json({
@@ -22,10 +23,10 @@ export async function addToCartController(req: Request, res: Response) {
       });
   }
 
-  if (!gcodeLocalName || !screenshotFile) {
+  if (!gcodeLocalName || !thumbnailFile) {
     return res.status(400).json({
       ok: false, 
-      error: 'Missing gcodeLocalName or screenshot file'
+      error: 'Missing gcodeLocalName or thumbnail file'
     });
   }
 
@@ -64,7 +65,7 @@ export async function addToCartController(req: Request, res: Response) {
   
   try {
     // 1. 接收 Blob，转成 Buffer，上传到 S3，获得 imageUrl
-    const imageUrl = await uploadThumbnail(screenshotFile.buffer, userId);
+    const imageUrl = await uploadThumbnail(thumbnailFile.buffer, userId);
 
     // 2. 创建产品，保存 imageUrl 和 gcodeLocalName
     const productId = await createProduct(userId, {
