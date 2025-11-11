@@ -16,19 +16,29 @@ const SignUp: React.FC = () => {
     setError('');
     setLoading(true);
     try {
+      console.log('📝 Sending signup request:', { name, email, password });
+      
       const resp = await fetch('/api/users/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, email, password })
       });
+      
+      console.log('📨 Response status:', resp.status);
+      
       const body = await resp.json();
-      if (resp.ok) {
+      console.log('📦 Response data:', body);
+      
+      if (body.ok) {
+        console.log('✅ Registration successful!');
         setSuccessMessage('Registration successful. Please check your email to verify.');
-        setTimeout(() => navigate('/'), 3000);
+        setTimeout(() => navigate('/signin'), 3000);
       } else {
-        setError(body.message || 'Registration failed');
+        console.log('❌ Registration failed:', body.error);
+        setError(body.error || body.message || 'Registration failed');
       }
     } catch (err) {
+      console.error('🔴 Error:', err);
       setError('Network error');
     } finally {
       setLoading(false);
