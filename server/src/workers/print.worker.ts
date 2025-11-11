@@ -10,6 +10,21 @@ const UPLOAD_DIR = process.env.UPLOAD_DIR || '/usr/src/app/uploads/gcode';
 const REDIS_URL = process.env.REDIS_URL || 'redis://redis:6379';
 const redisClient = new (IORedis as any)(REDIS_URL);
 
+
+async function reconnectPrinter(octoUrl: string, apiKey: string) {
+    try {
+        await axios.post(`${octoUrl.replace(/\/$/, '')}/api/connection`,{
+            command: "connect"
+        }, {
+            headers: { 'X-Api-Key': apiKey },
+        });
+        console.log('Printer reconnect successfully');
+    } catch (error: any) {
+        console.error('Reconnect printer error:', error?.message || error);
+        throw new Error('Failed to reconnect printer');
+    }
+}
+
 async function uploadAndStartPrint(filename: string, octoUrl: string, apiKey: string, job: Job) {
     const filePath = path.join(UPLOAD_DIR, filename);
     if (!fs.existsSync(filePath)) throw new Error('gcode file not found: ' + filePath);
@@ -90,6 +105,18 @@ async function monitorOctoPrintJob(job: Job, octoUrl: string, apiKey: string, op
         await new Promise(r => setTimeout(r, pollMs));
     }
 }
+
+async function deleteGcodeFile(gcodePath: string, octoUrl: string, apiKey: string) {
+    try {
+        await axios.delete(`${octoUrl.replace(/\/$/, '')}/api/files/local/${gcodePath}`,{
+            headers: { 'X-Api-Key': apiKey },
+        });
+        console.log(`Deleted gcode file: ${gcodePath}`);
+    } catch (error: any) {
+        console.error(`Delete gcode file error: ${gcodePath}`, error?.message);
+    }
+}
+
 function parseRedis(url?: string) {
   try {
     if (!url) return { host: 'redis', port: 6379 };
@@ -105,9 +132,16 @@ const worker = new Worker('print-jobs', async (job: Job) => {
     const { filename, octoUrl, apiKey, orderId } = job.data as { filename: string; octoUrl: string; apiKey: string; orderId?: string };
     try {
     await job.updateProgress({ stage: 'starting', percent: 0 });
+    // 尝试 reconnect printer，防止断线
+    await reconnectPrinter(octoUrl, apiKey);
     const res = await uploadAndStartPrint(filename, octoUrl, apiKey, job);
     // upload + select 完成，开始监控 OctoPrint 打印进度
     const monitorResult = await monitorOctoPrintJob(job, octoUrl, apiKey, { pollMs: 4000, timeoutMs: 2000 * 60 * 60 });
+
+    // 删除 OctoPrint 端的 gcode 文件，节省空间
+    if (monitorResult.ok) {
+        await deleteGcodeFile(res.gcodePath, octoUrl, apiKey);
+    }
 
     // update order status after print completed
     if (orderId && monitorResult.ok) {

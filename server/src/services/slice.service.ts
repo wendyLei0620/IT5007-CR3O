@@ -161,7 +161,7 @@ export async function startSlicing(filename: string): Promise<{ gcodePath: strin
             else if (unit === 'cm') meters = rawNum / 100;
             else if (unit === 'km') meters = rawNum * 1000;
             // 默认单位 m
-            price = +(meters * 1.0).toFixed(2);
+            price = +(meters * 1.2).toFixed(2);
             console.log('Filament used parsed:', rawNum, unit, '=> meters:', meters, 'price:', price);
         } else {
             console.warn('Filament used not found in gcode header; price set to 0');
