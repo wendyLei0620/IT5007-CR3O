@@ -55,7 +55,7 @@ const Checkout: React.FC = () => {
       }
       
       try {
-      const cartRes = await fetch('/api/cart', {
+      const cartRes = await fetch('/api/cart/', {
           method: 'GET',
           headers: { 'Authorization': `Bearer ${token}` },
         });
@@ -103,38 +103,14 @@ const Checkout: React.FC = () => {
       const data = await response.json();
 
       if (data.ok) {
-        // 订单创建成功
-        const orderId = data.data.orderId || data.data._id;
-        
-        // 如果需要支付，调用支付 API
-        if (orderId) {
-          const paymentResponse = await fetch('/api/orders/pay', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${token}`,
-            },
-            body: JSON.stringify({
-              orderId,
-              paymentMethod: 'stripe', // or whatever payment method
-              amount: total,
-            }),
-          });
-
-          const paymentData = await paymentResponse.json();
-          if (paymentData.ok) {
-            // 支付成功
-            alert('Order placed successfully! We will email you a receipt shortly.');
-            clear();
-            navigate('/');
-          } else {
-            setError(paymentData.error || 'Payment failed');
-          }
-        } else {
-          alert('Order created! Please proceed to payment.');
-          clear();
-          navigate('/');
+        const orderNumber = data?.data?.orderNumber ?? data?.data?._id ?? '';
+       if (orderNumber) {
+          localStorage.setItem('lastOrderNumber', orderNumber);
+          // console.log('Saved orderNumber:', orderNumber);
         }
+        alert('Order placed successfully!');
+        clear();
+        //navigate('/');
       } else {
         setError(data.error || 'Failed to create order');
       }

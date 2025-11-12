@@ -13,42 +13,41 @@ const FloatingPrintButton = () => {
   };
 
   const handlePrint = async () => {
-    if (!file) {
-      alert('Please select a file');
-      return;
-    }
+    // if (!file) {
+    //   alert('Please select a file');
+    //   return;
+    // }
 
     setLoading(true);
     try {
       const token = localStorage.getItem('token');
-      // Upload the file
-      const formData = new FormData();
-      formData.append('file', file);
+      // // Upload the file
+      // const formData = new FormData();
+      // formData.append('file', file);
 
-      const uploadResponse = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!uploadResponse.ok) {
-        throw new Error('Failed to upload file');
-      }
-
-      // Start the print
-      // 有错，先注释掉
-      // const printResponse = await fetch('/api/print', {
+      // const uploadResponse = await fetch('/api/upload', {
       //   method: 'POST',
-      //   headers: { 
-      //     'Content-Type': 'application/json',
-      //   ...(token ? { Authorization: `Bearer ${token}` } : {})
-      //  },
-      //   body: JSON.stringify({ orderId }),
+      //   body: formData,
       // });
 
-      // const printJson = await printResponse.json().catch(() => ({}));
-      // if (!printResponse.ok) {
-      //   throw new Error(printJson?.message || `Start print failed (${printResponse.status})`);
+      // if (!uploadResponse.ok) {
+      //   throw new Error('Failed to upload file');
       // }
+
+      //Start the print
+      const printResponse = await fetch('/api/print/', {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {})
+       },
+        body: JSON.stringify({ orderId: localStorage.getItem('lastOrderNumber') }),
+      });
+
+      const printJson = await printResponse.json().catch(() => ({}));
+      if (!printResponse.ok) {
+        throw new Error(printJson?.message || `Start print failed (${printResponse.status})`);
+      }
 
       alert('Print job started!');
       setFile(null);
@@ -94,7 +93,8 @@ const FloatingPrintButton = () => {
 
           <button
             onClick={handlePrint}
-            disabled={!file || loading}
+            //disabled={!file || loading}
+            disabled={loading}
             className="w-full py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg font-zen-dots disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             {loading ? (
