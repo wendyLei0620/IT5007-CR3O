@@ -2,6 +2,7 @@ import { Queue } from 'bullmq';
 import { getOrderById } from './order.service.js';
 import Order from '../models/order.model.js';
 
+
 function parseRedisUrl(url?: string) {
   try {
     if (!url) return { host: 'redis', port: 6379 };
@@ -22,7 +23,7 @@ export async function enqueuePrint(data: { filename: string; octoUrl?: string; a
 }
 
 export async function enqueuePrintFromOrder(orderId: string) {
-  const order = await Order.findById(orderId).populate('products.product').lean();
+  const order = await getOrderById(orderId);
   if (!order) throw new Error('Order not found');
   
   const octoUrl = process.env.OCTOPRINT_URL;
