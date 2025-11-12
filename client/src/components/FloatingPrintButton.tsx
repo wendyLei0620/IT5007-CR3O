@@ -20,6 +20,7 @@ const FloatingPrintButton = () => {
 
     setLoading(true);
     try {
+      const token = localStorage.getItem('token');
       // Upload the file
       const formData = new FormData();
       formData.append('file', file);
@@ -34,15 +35,20 @@ const FloatingPrintButton = () => {
       }
 
       // Start the print
-      const printResponse = await fetch('/api/print', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ orderId: 'test-' + Date.now() }),
-      });
+      // 有错，先注释掉
+      // const printResponse = await fetch('/api/print', {
+      //   method: 'POST',
+      //   headers: { 
+      //     'Content-Type': 'application/json',
+      //   ...(token ? { Authorization: `Bearer ${token}` } : {})
+      //  },
+      //   body: JSON.stringify({ orderId }),
+      // });
 
-      if (!printResponse.ok) {
-        throw new Error('Failed to start print');
-      }
+      // const printJson = await printResponse.json().catch(() => ({}));
+      // if (!printResponse.ok) {
+      //   throw new Error(printJson?.message || `Start print failed (${printResponse.status})`);
+      // }
 
       alert('Print job started!');
       setFile(null);

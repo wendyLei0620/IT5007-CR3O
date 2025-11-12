@@ -53,6 +53,34 @@ const Checkout: React.FC = () => {
         setLoading(false);
         return;
       }
+      
+      try {
+      const cartRes = await fetch('/api/cart', {
+          method: 'GET',
+          headers: { 'Authorization': `Bearer ${token}` },
+        });
+        const cartJson = await cartRes.json().catch(() => ({}));
+        if (!cartRes.ok) {
+          throw new Error(cartJson?.error || `Failed to fetch cart (${cartRes.status})`);
+        }
+        const serverItems = cartJson?.data?.items || [];
+        if (!Array.isArray(serverItems) || serverItems.length === 0) {
+          setError('Your cart is empty on server. Please add items before placing order.');
+          setLoading(false);
+          return;
+        }
+        const anySelected = serverItems.some((it: any) => !!it.selected || (it.quantity && Number(it.quantity) > 0));
+        if (!anySelected) {
+          setError('No items selected for checkout on server. Please select items in your cart.');
+          setLoading(false);
+          return;
+        }
+      } catch (verifyErr: any) {
+        console.error('Server cart verification failed:', verifyErr);
+        setError(verifyErr?.message || 'Failed to verify cart on server');
+        setLoading(false);
+        return;
+      }
 
       // 调用后端 API 创建订单
       const response = await fetch('/api/orders/create', {
@@ -62,20 +90,13 @@ const Checkout: React.FC = () => {
           'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify({
-          items: items.map(item => ({
-            productId: item.id,
-            quantity: item.qty,
-          })),
-          shippingAddress: {
-            firstName,
-            email,
-            phone,
-            address: mailingAddress,
-            city,
-            postCode,
-            country,
-          },
-          couponCode: couponCode || undefined,
+          // items: items.map(item => ({
+          //   productId: item.id,
+          //   quantity: item.qty,
+          // })),
+          items: items.map(item => ({ productId: item.id, quantity: item.qty })),
+          address: localStorage.getItem('selectedAddressId'),
+          // couponCode: couponCode || undefined,
         }),
       });
 
@@ -120,6 +141,59 @@ const Checkout: React.FC = () => {
     } catch (err) {
       console.error('Error placing order:', err);
       setError('Network error. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+    const saveAddressAndNext = async () => {
+    setError('');
+    setLoading(true);
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) throw new Error('Please login first');
+
+      const payload = {
+        recipient: firstName,
+        phone,
+        country,
+        city,
+        detail: mailingAddress,
+        postalCode: postCode
+      };
+
+      const res = await fetch('api/addresses/add', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json?.error || json?.message || `Status ${res.status}`);
+      
+      if (json?.ok) {
+        alert('Address saved.');
+        const addressId = json?.data?._id;
+        if (addressId) localStorage.setItem('selectedAddressId', addressId);
+        setPersonalOpen(false);
+        setPaymentOpen(true);
+      } else {
+        throw new Error(json?.error || 'Failed to save address');
+      }
+
+      // 可选：保存返回的 addressId 以便后续下单使用
+      const addressId = json?.data?._id;
+      if (addressId) localStorage.setItem('selectedAddressId', addressId);
+
+      // 进入下一步 UI
+      setPersonalOpen(false);
+      setPaymentOpen(true);
+    } catch (err: any) {
+      console.error('Save address error:', err);
+      setError(err?.message || 'Failed to save address');
     } finally {
       setLoading(false);
     }
@@ -371,9 +445,7 @@ const Checkout: React.FC = () => {
                   </label>
 
                   <button
-                    onClick={() => {
-                      setPersonalOpen(false);
-                    }}
+                    onClick={saveAddressAndNext}
                     className="mt-6 px-6 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
                   >
                     Next Step
