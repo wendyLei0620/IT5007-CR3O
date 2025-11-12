@@ -109,6 +109,8 @@ export async function getCartController(req: Request, res: Response) {
   }
   try {
     const cart = await getCart(userId);
+    console.log('✅ Cart retrieved successfully');
+    console.log('Cart data:', cart);
     res.json({ ok: true, data: cart });
   } catch (err) {
     res.status(500).json({ ok: false, error: 'Failed to get cart' });
