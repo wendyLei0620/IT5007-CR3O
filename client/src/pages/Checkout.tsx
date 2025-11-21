@@ -182,8 +182,8 @@ const Checkout: React.FC = () => {
           'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify({
-          items: items.map(item => ({ productId: item.id, quantity: item.qty })),
-          address: addressId
+          // items: items.map(item => ({ productId: item.id, quantity: item.qty })),
+          addressId: addressId
         }),
       });
 

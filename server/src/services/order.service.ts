@@ -30,7 +30,7 @@ export async function getOrderById(orderId: string) {
  * Create order from selected items in cart
  * Only includes items with selected: true
  */
-export async function createOrderFromCart(userId: string, address: any) {
+export async function createOrderFromCart(userId: string, addressId: string) {
     const orderNumber = generateOrderNumber(userId);
     const cart = await Cart.findOne({ user: userId }).populate('items.product');
     
@@ -69,7 +69,7 @@ export async function createOrderFromCart(userId: string, address: any) {
         tax,
         discount,
         totalPrice,
-        address,
+        addressId,
         status: 'pending'
     });
 
