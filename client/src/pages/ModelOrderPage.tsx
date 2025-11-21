@@ -25,6 +25,7 @@ const ModelOrderPage: React.FC = () => {
   const [gcodePath, setGcodePath] = useState<string>('');
   const [toastMessage, setToastMessage] = useState<string>('');
   const [toastType, setToastType] = useState<'success' | 'error' | 'info'>('info');
+  const [isAddedToCart, setIsAddedToCart] = useState(false);
 
   const canvasRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
@@ -205,6 +206,11 @@ const ModelOrderPage: React.FC = () => {
     }
   }, [color]);
 
+  // Reset added-to-cart flag when model or key options change
+  useEffect(() => {
+    setIsAddedToCart(false);
+  }, [modelFile, price, material, color, quantity]);
+
   const handleAddToCart = async () => {
     if (!modelFile || price === null) {
       setError('Please upload a model and estimate price first');
@@ -304,6 +310,7 @@ const ModelOrderPage: React.FC = () => {
           }, quantity);
         }
         
+        setIsAddedToCart(true);
         setToastMessage('Item added to cart!');
         setToastType('success');
         // Clear toast after 3 seconds
@@ -418,6 +425,12 @@ const ModelOrderPage: React.FC = () => {
       return;
     }
 
+    // 如果已经加入购物车，直接跳转（避免重复添加）
+    if (isAddedToCart) {
+      navigate('/checkout');
+      return;
+    }
+
     setLoading(true);
     try {
       // 1. 截图模型canvas
@@ -494,6 +507,7 @@ const ModelOrderPage: React.FC = () => {
           }, quantity);
         }
         
+        setIsAddedToCart(true);
         // 商品添加成功后跳转到 checkout 页面
         navigate('/checkout');
       } else {
