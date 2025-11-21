@@ -30,7 +30,7 @@ The relevance of CR3O’s automated platform is immediate and long-term. With th
 ---
 
 ## 1.2 Solution Architecture
-![System Architecture](./assets/architecture.png)
+![System Architecture](./assets/architecture.PNG)
 The system is designed as a **highly modular platform**, divided into three main layers: Frontend, Backend Services, and Asynchronous Execution.
 
 ### Modularization & Technology Stack
