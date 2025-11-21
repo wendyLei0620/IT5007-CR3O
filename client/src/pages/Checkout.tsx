@@ -30,11 +30,24 @@ const Checkout: React.FC = () => {
   const discount = 0.0;
   const total = subtotal() + shipping - discount;
 
-  // 加载已保存的地址
+  // 加载已保存的地址和用户邮箱
   useEffect(() => {
     const loadSavedAddress = async () => {
       const token = localStorage.getItem('token');
       if (!token) return;
+
+      // 首先从 localStorage 获取用户注册邮箱
+      const userStr = localStorage.getItem('user');
+      if (userStr) {
+        try {
+          const user = JSON.parse(userStr);
+          if (user.email) {
+            setEmail(user.email);
+          }
+        } catch (err) {
+          console.warn('Failed to parse user from localStorage:', err);
+        }
+      }
 
       try {
         const res = await fetch('/api/addresses/', {
@@ -54,7 +67,10 @@ const Checkout: React.FC = () => {
             setCity(latestAddress.city || '');
             setMailingAddress(latestAddress.detail || '');
             setPostCode(latestAddress.postalCode || '');
-            setEmail(latestAddress.email || '');
+            // 如果已保存的地址有 email，使用它；否则使用用户注册邮箱
+            if (latestAddress.email) {
+              setEmail(latestAddress.email);
+            }
           }
         }
       } catch (err) {
@@ -128,7 +144,7 @@ const Checkout: React.FC = () => {
         city,
         detail: mailingAddress,
         postalCode: postCode,
-        email: email
+        // email: email
       };
 
       let addressId: string | null = null;
