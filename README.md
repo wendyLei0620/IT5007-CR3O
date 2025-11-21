@@ -110,15 +110,120 @@ We borrowed code from:
 # 2. Implementation & Features
 
 ## 2.1 Front-end
-- React routing  
-- Responsive UI with Tailwind  
-- File upload (e.g., model upload)  
-- Real-time updates  
-- Form validation  
-- Animations / transitions  
-- Novel features:
-  - [feature 1]  
-  - [feature 2]
+
+Our frontend is built with **React**, **Vite**, and **TypeScript**, designed to provide a seamless, interactive user experience for 3D model management, visualization, and order processing.
+
+---
+
+### Architecture Overview
+
+| Module | Responsibility | Key Technologies |
+|--------|----------------|----------------|
+| **Pages & Routing** | Main application routes and page layouts for upload, model customization, checkout, user profile, and job tracking | React Router, TypeScript |
+| **Components** | Reusable UI components including 3D viewer, navigation, gallery, cart drawer, and form controls | React, Tailwind CSS |
+| **State Management** | Global state for user authentication, shopping cart, and UI states | React Context API |
+| **3D Visualization** | Real-time 3D model preview and interaction | three.js, STL file parsing |
+| **Styling & Design** | Responsive, modern UI with animations and transitions | Tailwind CSS, custom CSS animations |
+| **API Communication** | Async data fetching and real-time updates from backend | Fetch API, Socket.IO |
+
+---
+
+### Key Features & Components
+
+**Authentication & User Management**
+- User registration and login with JWT token storage
+- Email verification workflow
+- Protected routes with authentication middleware
+- User profile page for managing saved addresses
+
+**3D Model Management**
+- Upload STL files with drag-and-drop support
+- Real-time 3D model preview using three.js
+- Interactive model manipulation (rotate, zoom, pan)
+- Model estimation with dynamic pricing based on volume and material
+
+**Shopping Cart & Checkout**
+- Add/remove items from cart with persistent storage
+- Cart drawer for quick item review
+- Multi-step checkout process with address management
+- Save and auto-populate user addresses from previous orders
+- Order confirmation with success modal
+
+**Gallery & Product Display**
+- Interactive infinite menu gallery using WebGL
+- Showcase of pre-designed models and services
+- Responsive image gallery with loading states
+
+**Real-time Features**
+- Live job status tracking via Socket.IO
+- Real-time print progress updates
+- Loading animations and error handling
+- Toast notifications for user feedback
+
+**Responsive Design**
+- Mobile-first approach with Tailwind CSS
+- Adaptive layouts for desktop, tablet, and mobile
+- Smooth animations and transitions
+- Loading page with Sketchfab 3D model embed for first-time visitors
+
+---
+
+### Routes & Pages
+
+| Route | Purpose | Key Features |
+|-------|---------|-------------|
+| `/` | Landing page | Hero section with 3D model, services overview, gallery, FAQ |
+| `/upload` | Model upload & customization | STL upload, 3D preview, estimate pricing, add to cart |
+| `/model-upload/:uid` | Print customization & order | 3D visualization, material/size selection, checkout option |
+| `/checkout` | Order completion | Address management, order summary, payment confirmation |
+| `/profile` | User dashboard | Saved addresses, order history, account settings |
+| `/signup` / `/login` | Authentication | User registration and login forms |
+| `/verify-email` | Email verification | Token validation and account activation |
+| `/jobs/:jobId` | Job tracking | Real-time print job status and progress monitoring |
+
+---
+
+### State Management
+
+**Authentication Context**
+- Stores user information and JWT token
+- Handles login/logout flow
+- Protects routes based on authentication status
+
+**Cart Context**
+- Manages shopping cart items
+- Handles add/remove/update operations
+- Persists cart state to localStorage
+- Integrates with checkout workflow
+
+**UI Context**
+- Controls modal and drawer visibility
+- Manages loading states and notifications
+- Handles form validation states
+
+---
+
+### Novel Features
+
+- **WebGL Gallery with InfiniteMenu:** Custom infinite scrolling 3D menu system using WebGL for immersive product browsing
+- **Real-time 3D Preview:** Instant STL file visualization with three.js for immediate feedback during model customization
+- **Automatic Address Population:** Smart address management that auto-fills previous addresses and user registration email
+- **Integrated Loading Experience:** First-time visitor Sketchfab 3D model embed for engaging onboarding
+- **Seamless Upload-to-Checkout Flow:** One-click checkout from model upload page that automatically adds item to cart
+
+---
+
+### Technologies & Dependencies
+
+- **React 18+** — UI framework
+- **Vite** — Fast build tool and development server
+- **TypeScript** — Type-safe development
+- **Tailwind CSS** — Utility-first styling
+- **React Router** — Client-side routing
+- **three.js** — 3D model rendering
+- **Socket.IO Client** — Real-time communication
+
+---
 
 ## 2.2 Back-end
 

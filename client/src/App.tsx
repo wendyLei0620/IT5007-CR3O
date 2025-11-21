@@ -24,7 +24,10 @@ import { useCartUI } from './context/CartUIContext';
 
 function App() {
   const [isLoading, setIsLoading] = useState(() => {
-    // 只在第一次访问时显示 LoadingPage
+    // 开发模式：总是显示 LoadingPage；生产环境：只首次显示
+    const isDev = import.meta.env.DEV; // Vite 提供的开发环境标记
+    if (isDev) return true; // 开发时总是显示
+    
     const hasVisited = localStorage.getItem('hasVisitedBefore');
     return !hasVisited;
   });
