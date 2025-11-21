@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
 import { useCart } from '../context/CartContext';
@@ -30,6 +30,42 @@ const Checkout: React.FC = () => {
   const discount = 0.0;
   const total = subtotal() + shipping - discount;
 
+  // 加载已保存的地址
+  useEffect(() => {
+    const loadSavedAddress = async () => {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      try {
+        const res = await fetch('/api/addresses/', {
+          method: 'GET',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          // 获取最后一条地址（最新保存的）
+          const addresses = data?.data || [];
+          if (Array.isArray(addresses) && addresses.length > 0) {
+            const latestAddress = addresses[addresses.length - 1];
+            setFirstName(latestAddress.recipient || '');
+            setPhone(latestAddress.phone || '');
+            setCountry(latestAddress.country || '');
+            setCity(latestAddress.city || '');
+            setMailingAddress(latestAddress.detail || '');
+            setPostCode(latestAddress.postalCode || '');
+            setEmail(latestAddress.email || '');
+          }
+        }
+      } catch (err) {
+        console.warn('Failed to load saved address:', err);
+        // 不阻止用户继续
+      }
+    };
+
+    loadSavedAddress();
+  }, []);
+
   const placeOrder = async () => {
     setError('');
     setLoading(true);
@@ -57,7 +93,7 @@ const Checkout: React.FC = () => {
       }
       
       try {
-      const cartRes = await fetch('/api/cart/', {
+        const cartRes = await fetch('/api/cart/', {
           method: 'GET',
           headers: { 'Authorization': `Bearer ${token}` },
         });
@@ -84,7 +120,45 @@ const Checkout: React.FC = () => {
         return;
       }
 
-      // 调用后端 API 创建订单
+      // 保存地址到数据库并获取 addressId
+      const addressPayload = {
+        recipient: firstName,
+        phone,
+        country,
+        city,
+        detail: mailingAddress,
+        postalCode: postCode,
+        email: email
+      };
+
+      let addressId: string | null = null;
+      try {
+        const addressRes = await fetch('/api/addresses/add', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(addressPayload)
+        });
+
+        const addressJson = await addressRes.json().catch(() => ({}));
+        if (addressRes.ok && addressJson?.data?._id) {
+          addressId = addressJson.data._id;
+          // 保存地址 ID 以备下次使用
+          if (addressId) {
+            localStorage.setItem('selectedAddressId', addressId);
+          }
+        } else {
+          throw new Error(addressJson?.error || 'Failed to save address');
+        }
+      } catch (addressErr: any) {
+        setError(addressErr?.message || 'Failed to save address');
+        setLoading(false);
+        return;
+      }
+
+      // 调用后端 API 创建订单（使用 addressId）
       const response = await fetch('/api/orders/create', {
         method: 'POST',
         headers: {
@@ -92,13 +166,8 @@ const Checkout: React.FC = () => {
           'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify({
-          // items: items.map(item => ({
-          //   productId: item.id,
-          //   quantity: item.qty,
-          // })),
           items: items.map(item => ({ productId: item.id, quantity: item.qty })),
-          address: localStorage.getItem('selectedAddressId'),
-          // couponCode: couponCode || undefined,
+          address: addressId
         }),
       });
 
@@ -106,9 +175,8 @@ const Checkout: React.FC = () => {
 
       if (data.ok) {
         const orderNumber = data?.data?.orderNumber ?? data?.data?._id ?? '';
-       if (orderNumber) {
+        if (orderNumber) {
           localStorage.setItem('lastOrderNumber', orderNumber);
-          // console.log('Saved orderNumber:', orderNumber);
         }
         setSuccessMessage('Order placed successfully!');
         setSuccessModal(true);
@@ -124,7 +192,7 @@ const Checkout: React.FC = () => {
     }
   };
 
-    const saveAddressAndNext = async () => {
+    const saveAddress = async () => {
     setError('');
     setLoading(true);
     try {
@@ -137,10 +205,11 @@ const Checkout: React.FC = () => {
         country,
         city,
         detail: mailingAddress,
-        postalCode: postCode
+        postalCode: postCode,
+        email: email
       };
 
-      const res = await fetch('api/addresses/add', {
+      const res = await fetch('/api/addresses/add', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -153,22 +222,14 @@ const Checkout: React.FC = () => {
       if (!res.ok) throw new Error(json?.error || json?.message || `Status ${res.status}`);
       
       if (json?.ok) {
-        alert('Address saved.');
         const addressId = json?.data?._id;
-        if (addressId) localStorage.setItem('selectedAddressId', addressId);
-        setPersonalOpen(false);
-        setPaymentOpen(true);
+        if (addressId) {
+          localStorage.setItem('selectedAddressId', addressId);
+        }
+        alert('Address saved successfully!');
       } else {
         throw new Error(json?.error || 'Failed to save address');
       }
-
-      // 可选：保存返回的 addressId 以便后续下单使用
-      const addressId = json?.data?._id;
-      if (addressId) localStorage.setItem('selectedAddressId', addressId);
-
-      // 进入下一步 UI
-      setPersonalOpen(false);
-      setPaymentOpen(true);
     } catch (err: any) {
       console.error('Save address error:', err);
       setError(err?.message || 'Failed to save address');
@@ -447,10 +508,11 @@ const Checkout: React.FC = () => {
                   </label>
 
                   <button
-                    onClick={saveAddressAndNext}
-                    className="mt-6 px-6 py-2.5 bg-[#0891b2] text-white rounded-lg font-medium hover:bg-[#0891b2]/80 transition-colors"
+                    onClick={saveAddress}
+                    disabled={loading}
+                    className="mt-6 px-6 py-2.5 bg-[#0891b2] text-white rounded-lg font-medium hover:bg-[#0891b2]/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    Next Step
+                    {loading ? 'Saving...' : 'Save Address'}
                   </button>
                 </div>
               )}
