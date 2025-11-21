@@ -19,13 +19,15 @@ const Checkout: React.FC = () => {
   const [couponCode, setCouponCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [successModal, setSuccessModal] = useState(false);
+  const [successMessage, setSuccessMessage] = useState('');
   
   // Section collapse states
   const [personalOpen, setPersonalOpen] = useState(true);
   const [paymentOpen, setPaymentOpen] = useState(false);
 
   const shipping = items.length > 0 ? 10.85 : 0;
-  const discount = 9.0;
+  const discount = 0.0;
   const total = subtotal() + shipping - discount;
 
   const placeOrder = async () => {
@@ -108,9 +110,9 @@ const Checkout: React.FC = () => {
           localStorage.setItem('lastOrderNumber', orderNumber);
           // console.log('Saved orderNumber:', orderNumber);
         }
-        alert('Order placed successfully!');
+        setSuccessMessage('Order placed successfully!');
+        setSuccessModal(true);
         clear();
-        //navigate('/');
       } else {
         setError(data.error || 'Failed to create order');
       }
@@ -181,6 +183,30 @@ const Checkout: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-black py-8 pt-24">
+      {/* Success Modal */}
+      {successModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="bg-white rounded-lg p-8 max-w-md w-full mx-4 text-center shadow-2xl font-space-grotesk">
+            <div className="mb-4">
+              <svg className="w-16 h-16 mx-auto text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h2 className="text-2xl font-bold text-black mb-2">Success!</h2>
+            <p className="text-gray-600 mb-6">{successMessage}</p>
+            <button
+              onClick={() => {
+                setSuccessModal(false);
+                navigate('/');
+              }}
+              className="bg-[#0891b2] text-white font-semibold py-2 px-6 rounded-lg hover:bg-[#0891b2]/80 transition-colors"
+            >
+              Back to Home
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Back to Home Button */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
         <button
@@ -262,7 +288,7 @@ const Checkout: React.FC = () => {
               <button
                 onClick={placeOrder}
                 disabled={loading || items.length === 0}
-                className="w-full mt-6 bg-blue-600 text-white text-center py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full mt-6 bg-[#0891b2] text-white text-center py-3 rounded-lg font-medium hover:bg-[#0891b2]/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? 'Processing...' : 'Place Order'}
               </button>
@@ -422,7 +448,7 @@ const Checkout: React.FC = () => {
 
                   <button
                     onClick={saveAddressAndNext}
-                    className="mt-6 px-6 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors"
+                    className="mt-6 px-6 py-2.5 bg-[#0891b2] text-white rounded-lg font-medium hover:bg-[#0891b2]/80 transition-colors"
                   >
                     Next Step
                   </button>

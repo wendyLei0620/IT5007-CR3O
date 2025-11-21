@@ -17,15 +17,13 @@ const LoadingPage = ({ onLoadComplete }: { onLoadComplete: () => void }) => {
   }, []);
 
   useEffect(() => {
+    if (!isReady) return;
+
     const timer = setTimeout(() => {
-      if (isReady) {
-        setTimeout(() => {
-          setIsSlideUp(true);
-          setTimeout(() => {
-            onLoadComplete();
-          }, 1000);
-        }, 1000);
-      }
+      setIsSlideUp(true);
+      setTimeout(() => {
+        onLoadComplete();
+      }, 1000);
     }, 8000);
 
     return () => clearTimeout(timer);

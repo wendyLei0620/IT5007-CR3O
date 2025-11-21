@@ -186,7 +186,7 @@ body::-webkit-scrollbar {
 
   .gradient-input:focus {
     outline: none;
-    border-color: #e81cff;
+    border-color: #0891b2;
   }
 
   .gradient-input::placeholder {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Navigation from './components/Navigation';
 import Hero from './components/Hero';
@@ -23,11 +23,22 @@ import { useCartUI } from './context/CartUIContext';
 
 
 function App() {
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(() => {
+    // 只在第一次访问时显示 LoadingPage
+    const hasVisited = localStorage.getItem('hasVisitedBefore');
+    return !hasVisited;
+  });
+
+  useEffect(() => {
+    if (isLoading === false) {
+      // 当加载完成后，标记为已访问过
+      localStorage.setItem('hasVisitedBefore', 'true');
+    }
+  }, [isLoading]);
 
   return (
     <>
-      {/* Loading Page 覆盖在主页面上方 */}
+      {/* Loading Page 覆盖在主页面上方 - 仅首次加载显示 */}
       {isLoading && <LoadingPage onLoadComplete={() => setIsLoading(false)} />}
       
       {/* 主页面始终在后台渲染，但在 loading 时隐藏 */}
@@ -114,8 +125,8 @@ function AppContent() {
               </div>
             } />
 
-            {/* Model order page (shows uploaded model and order UI) */}
-            <Route path="/model-order/:uid" element={
+            {/* Model upload page (shows uploaded model and order UI) */}
+            <Route path="/model-upload/:uid" element={
               <div className="bg-black text-white">
                 <Navigation />
                 <ModelOrderPage />
