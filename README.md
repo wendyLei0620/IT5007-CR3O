@@ -178,8 +178,8 @@ Our backend is built with **Node.js/Express** and **TypeScript**, designed to be
 **Address Management (`/addresses`)**  
 - `POST /addresses/add` - Add address for an order
 - `GET /addresses/` - Get all addresses
-- `PUT /addresses/:addressId` - Edit an adress by ID
-- `DELETE /addresses/:addressId` - Delete an adress by ID
+- `PUT /addresses/:addressId` - Edit an address by ID
+- `DELETE /addresses/:addressId` - Delete an address by ID
 
 **Print Jobs (`/print`)**  
 - `POST /print/` - Submit printing jobs to the BullMQ queue
