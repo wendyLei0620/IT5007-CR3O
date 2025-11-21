@@ -30,7 +30,7 @@ The relevance of CR3O’s automated platform is immediate and long-term. With th
 ---
 
 ## 1.2 Solution Architecture
-![System Architecture](./assets/architecture.png "CR3O System Architecture Diagram")
+![System Architecture](./assets/architecture.PNG)
 The system is designed as a **highly modular platform**, divided into three main layers: Frontend, Backend Services, and Asynchronous Execution.
 
 ### Modularization & Technology Stack
@@ -236,14 +236,14 @@ Our backend is built with **Node.js/Express** and **TypeScript**, designed to be
 
 ## Backend Features List
 
-- [x] User registration/login with JWT and email verification  
-- [x] CRUD for users, addresses, and models  
-- [x] File upload with frontend caching and S3 storage  
-- [x] Slicing pipeline with Redis queue and Cura Engine  
-- [x] Cart and order management integrated with G-code storage  
-- [x] Print job queue with OctoPrint API execution  
-- [x] Real-time job progress via Socket.IO and Redis Pub/Sub  
-- [x] Docker Compose deployment for reproducibility  
+- User registration/login with JWT and email verification  
+- CRUD for users, addresses, products, and orders
+- File upload with frontend caching and S3 storage  
+- Slicing pipeline with Redis queue and Cura Engine  
+- Cart and order management integrated with G-code storage  
+- Print job queue with OctoPrint API execution  
+- Real-time job progress via Socket.IO and Redis Pub/Sub  
+- Docker Compose deployment for reproducibility  
 ---
 
 # 3. Quick Start
