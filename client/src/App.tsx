@@ -23,7 +23,7 @@ import { useCartUI } from './context/CartUIContext';
 
 
 function App() {
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   return (
     <>

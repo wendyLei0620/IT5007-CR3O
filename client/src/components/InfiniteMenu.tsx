@@ -626,7 +626,7 @@ interface MenuItem {
   image: string;
   link: string;
   title: string;
-  description: string;
+  description?: string;
 }
 
 type ActiveItemCallback = (index: number) => void;
