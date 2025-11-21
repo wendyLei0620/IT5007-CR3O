@@ -2,7 +2,7 @@
 
 ## Team Members
 - **LEI SHUYANG** — Matric: A0314599N
-- **Name 2** — Matric: XXXXXXXX  
+- **Yan LIu** — Matric: A0314572H  
 - **Name 3** — Matric: XXXXXXXX  
 
 ---
@@ -343,6 +343,7 @@ npm run dev
 ```
 
 Frontend will be available at: **http://localhost:5173**
+**Better to use Chrome and IE, Firefox browser might got WGL problems**
 
 ## 3.8 Verify Installation
 
@@ -407,7 +408,7 @@ npm run preview
 ---
 
 ## Next Steps
-1. Register a new user at http://localhost:5173/register
+1. Register a new user at http://localhost:5173/register (testing username: 321@gmail.com; password: 654321)
 2. Upload a 3D model (STL format)
 3. Configure slicing parameters
 4. Add to cart and create order

@@ -588,7 +588,7 @@ const ModelOrderPage: React.FC = () => {
                     ? 'Calculating'
                     : price === null
                     ? 'Estimate Price to Start'
-                    : `$${price.toFixed(2)}`}
+                    : `$${(price * quantity).toFixed(2)}`}
                 </button>
 
 
