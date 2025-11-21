@@ -2,7 +2,7 @@
 
 ## Team Members
 - **LEI SHUYANG** — Matric: A0314599N
-- **Yan LIu** — Matric: A0314572H  
+- **YAN LIU** — Matric: A0314572H  
 - **Name 3** — Matric: XXXXXXXX  
 
 ---

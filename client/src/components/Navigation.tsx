@@ -210,7 +210,7 @@ const Navigation = () => {
             <button
               className="flex items-center px-3 py-2 text-white hover:text-blue-500"
               title="Upload Model"
-              onClick={() => navigate('/model-order/test123')}
+              onClick={() => navigate('/model-upload/test123')}
               style={{ background: 'none', border: 'none' }}
             >
               <Upload className="w-6 h-6" />
