@@ -221,7 +221,7 @@ const Checkout: React.FC = () => {
           }
         }
         
-        setSuccessMessage('Order placed successfully!');
+        setSuccessMessage('Order placed successfully!\nPrinting starts soon.');
         setSuccessModal(true);
         clear();
       } else {
@@ -297,7 +297,7 @@ const Checkout: React.FC = () => {
               </svg>
             </div>
             <h2 className="text-2xl font-bold text-black mb-2">Success!</h2>
-            <p className="text-gray-600 mb-6">{successMessage}</p>
+            <p className="text-gray-600 mb-6 whitespace-pre-line leading-loose">{successMessage}</p>
             <button
               onClick={() => {
                 setSuccessModal(false);
