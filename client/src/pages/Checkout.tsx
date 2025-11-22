@@ -191,9 +191,36 @@ const Checkout: React.FC = () => {
 
       if (data.ok) {
         const orderNumber = data?.data?.orderNumber ?? data?.data?._id ?? '';
+        const orderId = data?.data?._id;
         if (orderNumber) {
           localStorage.setItem('lastOrderNumber', orderNumber);
         }
+        
+        // 立即发起打印任务
+        if (orderId) {
+          try {
+            const printRes = await fetch('/api/print', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`,
+              },
+              body: JSON.stringify({ orderId }),
+            });
+            
+            const printData = await printRes.json();
+            if (printRes.ok) {
+              console.log('✅ Print job enqueued:', printData.jobIds);
+            } else {
+              console.warn('⚠️ Print job failed:', printData.message);
+              // 订单已创建，打印失败不阻止用户
+            }
+          } catch (printErr) {
+            console.error('Print API error:', printErr);
+            // 订单已创建，打印失败不阻止用户
+          }
+        }
+        
         setSuccessMessage('Order placed successfully!');
         setSuccessModal(true);
         clear();
