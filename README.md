@@ -132,14 +132,7 @@ All backend and execution services are **containerized with Docker** and orchest
 - The platform is designed as a commercial product with potential monetization through printing services
 - However, we acknowledge and respect all open-source dependencies and their respective licenses
 
-
-### 1.3.3 Protection Against Copying
-- **Proprietary Code:** Core business logic, user management, and order processing are proprietary
-- **API Key Management:** All sensitive credentials stored in `.env` files and not committed to version control
-- **Database Encryption:** Passwords hashed using bcryptjs before storage
-- **JWT Authentication:** All endpoints protected with JWT token validation
-
-### 1.3.4 Competition Analysis
+### 1.3.3 Competition Analysis
 **Competitors:**
 - **Thingiverse**
   - Strengths:
@@ -177,13 +170,12 @@ All backend and execution services are **containerized with Docker** and orchest
    - **Abstracted Complexity:** Users don't need to understand printer configuration, network setup, or technical printing details—they focus only on model design and specifications
 
 
-### 1.3.5 Borrowed Code Declaration
+### 1.3.4 Borrowed Code Declaration
 
 **Frontend:**  
-We borrowed code from:
-- [repo link] — what part + why  
-- [repo link] — what part + why  
-*Instructor approval obtained where necessary.*
+No code was directly copied from external sources. UI design inspiration was drawn from various online references and reimplemented independently using Tailwind CSS.
+
+*Third-party npm packages used are listed in package.json.*
 
 **Backend:**  
 We did **not borrow** significant code from external repositories. Some implementation was assisted by AI code generation tools to accelerate development, including:
