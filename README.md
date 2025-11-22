@@ -2,8 +2,8 @@
 
 ## Team Members
 - **LEI SHUYANG** — Matric: A0314599N
-- **YAN LIU** — Matric: A0314572H  
-- **Name 3** — Matric: XXXXXXXX  
+- **LIU YAN** — Matric: A0314572H  
+- **WU XINGXIA** — Matric: A0314595Y 
 
 ---
 
@@ -80,30 +80,120 @@ All backend and execution services are **containerized with Docker** and orchest
 ## 1.3 Legal & Competition Analysis
 
 ### 1.3.1 Open Source & Licenses
-- Libraries used: [list major open source libraries]  
-- Their licenses: [MIT, Apache, etc.]
+**Frontend Libraries:**
+| Library | License | Purpose |
+|---------|---------|---------|
+| React | MIT | UI framework |
+| Vite | MIT | Build tool and dev server |
+| TypeScript | Apache 2.0 | Type-safe development |
+| Tailwind CSS | MIT | Utility-first styling |
+| React Router DOM | MIT | Client-side routing |
+| three.js | MIT | 3D model rendering |
+| Framer Motion | MIT | Animation library |
+| GSAP | Standard/Business | Animation library |
+| Lucide React | ISC | Icon library |
+| React Colorful | MIT | Color picker component |
+| @react-three/fiber | MIT | React renderer for three.js |
+| @react-three/drei | MIT | Useful helpers for react-three-fiber |
+
+**Backend Libraries:**
+| Library | License | Purpose |
+|---------|---------|---------|
+| Express | MIT | Web framework |
+| TypeScript | Apache 2.0 | Type-safe development |
+| Mongoose | MIT | MongoDB object modeling |
+| MongoDB | SSPL | Database |
+| Redis | BSD 3-Clause | In-memory data store |
+| BullMQ | MIT | Job queue library |
+| ioredis | MIT | Redis client |
+| JWT (jsonwebtoken) | MIT | JSON Web Token creation |
+| bcryptjs | MIT | Password hashing |
+| Multer | MIT | File upload middleware |
+| Axios | MIT | HTTP client |
+| CORS | MIT | Cross-Origin Resource Sharing |
+| Dotenv | BSD 2-Clause | Environment variable management |
+| Stripe | MIT | Payment processing |
+| Socket.IO | MIT | Real-time communication |
+| Express Rate Limit | MIT | Rate limiting middleware |
+| AWS SDK (S3) | Apache 2.0 | AWS S3 cloud storage |
+| Nodemailer | MIT | Email sending |
+
+**Third-Party Services & Engines:**
+| Service | License | Purpose |
+|---------|---------|---------|
+| Cura Engine | AGPL v3 | 3D model slicing |
+| OctoPrint API | AGPL v3 | Printer control & monitoring |
+| SketchFab API | Proprietary | 3D model gallery |
 
 ### 1.3.2 Whether our project will be open sourced
-[Yes/No + reasons]
+**No.** Our project will not be open sourced because:
+- It contains proprietary business logic and customer data management features
+- Integration with third-party APIs (AWS, Stripe, OctoPrint) requires confidential credentials
+- The platform is designed as a commercial product with potential monetization through printing services
+- However, we acknowledge and respect all open-source dependencies and their respective licenses
+
 
 ### 1.3.3 Protection Against Copying
-- [method 1]  
-- [method 2]
+- **Proprietary Code:** Core business logic, user management, and order processing are proprietary
+- **API Key Management:** All sensitive credentials stored in `.env` files and not committed to version control
+- **Database Encryption:** Passwords hashed using bcryptjs before storage
+- **JWT Authentication:** All endpoints protected with JWT token validation
 
 ### 1.3.4 Competition Analysis
-Competitors:
-- **Competitor A** — strengths/weaknesses  
-- **Competitor B** — strengths/weaknesses  
+**Competitors:**
+- **Thingiverse**
+  - Strengths:
+    - Large community base and extensive model library
+  - Weaknesses:
+    - Limited printing integration and fragmented workflow
 
-Our Advantages:
-- [advantage 1]  
-- [advantage 2]
+- **OctoPrint**
+  - Strengths:
+    - Powerful printer control capabilities
+  - Weaknesses:
+    - Only handles printing, no design/upload capabilities, and requires local network setup
+
+- **Prusa Slicer**
+  - Strengths:
+    - Advanced slicing features and high-quality output
+  - Weaknesses:
+    - Desktop-only application; users must manually generate G-code, transfer files to printer storage, and initiate prints manually
+
+- **Creality Print**
+  - Strengths:
+    - Cloud-based slicing, integrated with Creality printers, and user-friendly interface
+  - Weaknesses:
+    - Limited to Creality hardware, users must own specific Creality printer models, requires local network connection (LAN) setup, and proprietary ecosystem
+
+**Our Advantages:**
+- **Platform Strengths (Technical & Architecture):**
+   - **Unified Platform:** All-in-one solution enabling seamless upload-to-print workflow with automated slicing, queuing, and printing without manual intervention or tool switching
+   - **Cloud-Based:** Accessible anywhere, not limited to desktop applications
+   - **Hardware Agnostic:** Works with any OctoPrint-enabled printer, not locked to specific manufacturers or models
+
+- **User Benefits (Experience & Accessibility):**
+   - **No Hardware Required:** Users only need model files to upload from anywhere; no need to own or manage a 3D printer
+   - **User-Friendly Interface:** Intuitive 3D preview and drag-and-drop upload for beginners
+   - **Abstracted Complexity:** Users don't need to understand printer configuration, network setup, or technical printing details—they focus only on model design and specifications
+
 
 ### 1.3.5 Borrowed Code Declaration
+
+**Frontend:**  
 We borrowed code from:
 - [repo link] — what part + why  
 - [repo link] — what part + why  
 *Instructor approval obtained where necessary.*
+
+**Backend:**  
+We did **not borrow** significant code from external repositories. Some implementation was assisted by AI code generation tools to accelerate development, including:
+- Authentication and JWT token handling
+- Email verification workflows
+- MongoDB query patterns and Mongoose schemas
+- Error handling middleware
+- API route structure and controller patterns
+
+All AI-generated code was thoroughly reviewed, tested, and integrated to ensure code quality, security, and alignment with project requirements.
 
 ---
 
