@@ -3,7 +3,7 @@
 ## Team Members
 - **LEI SHUYANG** — Matric: A0314599N
 - **LIU YAN** — Matric: A0314572H  
-- **WU XINGXIA** — Matric: A0314595Y 
+- **WU XINGXIA** — Matric: A0314585Y 
 
 ---
 
