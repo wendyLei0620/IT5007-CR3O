@@ -4,7 +4,9 @@
 - **LEI SHUYANG** — Matric: A0314599N
 - **LIU YAN** — Matric: A0314572H  
 - **WU XINGXIA** — Matric: A0314585Y 
-
+![websitepage1](./assets/homePage.jpg)
+![websitepage2](./assets/afterSlicing.jpg)
+![websitepage3](./assets/addAddress.jpg)
 ---
 
 # 1. General
@@ -72,8 +74,6 @@ All backend and execution services are **containerized with Docker** and orchest
 | 6 | **Print Command (Queued):** Service → Redis Queue | Service pushes print job (referencing product ID) to the **Redis Queue**. Queuing allows multiple print jobs to be managed **concurrently** without conflicts. |
 | 7 | **Print Execution:** Worker → OctoPrint API | **Worker** picks up print job from the Redis queue and sends G-code to the 3D printer via **OctoPrint API** using **Axios**. This handles printer control, execution, and job management. |
 | 8 | **Monitor & Real-Time Progress:** Worker → BullMQ + Redis → Frontend | Worker polls OctoPrint job status. Progress is published to **BullMQ** for backend tracking and to **Redis Pub/Sub** for real-time updates via **Socket.IO**. Updates are persisted in **MongoDB** and displayed live on the Frontend. |
-
-![websitepage1](./assets/homePage.jpg)
 
 
 ---
