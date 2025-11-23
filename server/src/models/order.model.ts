@@ -19,7 +19,7 @@ const OrderSchema = new Schema({
     enum: ['pending', 'paid', 'printing','finished printing', 'shipped', 'completed', 'cancelled'], 
     default: 'pending' 
   }, // status of order
-  address: { type: Types.ObjectId, ref: 'Address', required: true },            // address of order
+  addressId: { type: String, required: true },  // addressId from User.addresses            // address of order
   createdAt: { type: Date, default: Date.now },         // creation time
   updatedAt: { type: Date, default: Date.now }          // update time
 });

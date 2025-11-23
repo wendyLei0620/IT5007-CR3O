@@ -7,7 +7,7 @@ import { sendVerificationEmail } from '../utils/email.utils.js';
 
 import * as crypto from 'crypto';
 
-const JWT_SECRET: Secret = (process.env.JWT_SECRET || '57f853e2177239b365d57f1da3d9b85feab64eb2e804b47f4ba9c761623a43b2') as Secret;
+const JWT_SECRET: Secret = (process.env.JWT_SECRET || '') as Secret;
 const JWT_EXPIRES_IN: string = process.env.JWT_EXPIRES_IN || '7d';
 
 const VERIFY_TOKEN_EXPIRATION = 60 * 60 * 1000;

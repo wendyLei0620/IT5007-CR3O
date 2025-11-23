@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
 import { createOrderFromCart, processPayment, cancelOrder } from '../services/order.service.js';
+import User from '../models/user.models.js';
 
 /**
  * Controller to create order from cart
@@ -9,27 +10,33 @@ import { createOrderFromCart, processPayment, cancelOrder } from '../services/or
  */
 export async function createOrderController(req: Request, res: Response) {
   const userId = req.user?.id;
-  const { address } = req.body;
+  const { addressId } = req.body;  // ← 改为接收 addressId
 
   if (!userId) {
     return res.status(401).json({ ok: false, error: 'Unauthorized' });
   }
 
-  if (!address) {
-    return res.status(400).json({ ok: false, error: 'Address is required' });
+  if (!addressId) {
+    return res.status(400).json({ ok: false, error: 'Address ID is required' });
   }
 
-  const { recipient, phone, country, city, detail, postalCode } = address;
-
-  if (!recipient || !phone || !country || !city || !detail || !postalCode) {
-    return res.status(400).json({
-      ok: false,
-      error: 'Missing required fields (recipient, phone, country, city, detail, postalCode)'
-    });
-  } 
-
   try {
-    const order = await createOrderFromCart(userId, address);
+    // 查找用户和地址
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ ok: false, error: 'User not found' });
+    }
+
+    // 在 User.addresses 中查找该地址
+    const address = user.addresses?.find(
+      (addr: any) => addr._id?.toString() === addressId
+    );
+    if (!address) {
+      return res.status(404).json({ ok: false, error: 'Address not found' });
+    }
+
+    // 传 addressId 给 service
+    const order = await createOrderFromCart(userId, addressId);
     res.status(201).json({ ok: true, data: order });
   } catch (err: any) {
     console.error('Error creating order:', err);

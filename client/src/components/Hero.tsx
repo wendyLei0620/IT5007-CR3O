@@ -43,7 +43,7 @@ const Hero: React.FC = () => {
             </p>
             <div className="flex gap-4 pt-4 flex-nowrap">
               <button 
-                onClick={() => navigate('/model-order/demo-123', { state: { model: { uid: 'demo-123', name: 'Demo Model', thumbnailUrl: 'https://picsum.photos/seed/demo/800/600', price: 49.99, embedUrl: '' } } })}
+                onClick={() => navigate('/model-upload/demo-123', { state: { model: { uid: 'demo-123', name: 'Demo Model', thumbnailUrl: 'https://picsum.photos/seed/demo/800/600', price: 49.99, embedUrl: '' } } })}
                 className="px-6 py-3 rounded-lg transition-all duration-300 hover:bg-cyan-400 hover:scale-105"
                 style={{ 
                   fontFamily: "'Zen Dots', sans-serif",

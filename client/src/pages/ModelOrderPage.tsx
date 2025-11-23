@@ -25,6 +25,7 @@ const ModelOrderPage: React.FC = () => {
   const [gcodePath, setGcodePath] = useState<string>('');
   const [toastMessage, setToastMessage] = useState<string>('');
   const [toastType, setToastType] = useState<'success' | 'error' | 'info'>('info');
+  const [isAddedToCart, setIsAddedToCart] = useState(false);
 
   const canvasRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
@@ -205,6 +206,11 @@ const ModelOrderPage: React.FC = () => {
     }
   }, [color]);
 
+  // Reset added-to-cart flag when model or key options change
+  useEffect(() => {
+    setIsAddedToCart(false);
+  }, [modelFile, price, material, color, quantity]);
+
   const handleAddToCart = async () => {
     if (!modelFile || price === null) {
       setError('Please upload a model and estimate price first');
@@ -304,6 +310,7 @@ const ModelOrderPage: React.FC = () => {
           }, quantity);
         }
         
+        setIsAddedToCart(true);
         setToastMessage('Item added to cart!');
         setToastType('success');
         // Clear toast after 3 seconds
@@ -412,12 +419,106 @@ const ModelOrderPage: React.FC = () => {
     }
   };
 
-  const handleCheckout = () => {
+  const handleCheckout = async () => {
     if (!modelFile || price === null) {
       setError('Please upload a model and estimate price first');
       return;
     }
-    navigate('/checkout');
+
+    // 如果已经加入购物车，直接跳转（避免重复添加）
+    if (isAddedToCart) {
+      navigate('/checkout');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      // 1. 截图模型canvas
+      const canvas = rendererRef.current?.domElement;
+      if (!canvas) {
+        setError('Failed to capture model screenshot');
+        setLoading(false);
+        return;
+      }
+
+      // 强制渲染一帧
+      if (sceneRef.current && cameraRef.current && rendererRef.current) {
+        rendererRef.current.render(sceneRef.current, cameraRef.current);
+      }
+
+      const thumbnailDataUrl = canvas.toDataURL('image/png');
+
+      // 2. 将Data URL转换为Blob（二进制）
+      const blob = await fetch(thumbnailDataUrl).then(r => r.blob());
+
+      // 3. 创建FormData并添加所有数据
+      const formData = new FormData();
+      formData.append('thumbnail', blob); // 二进制截图
+      formData.append('material', material);
+      formData.append('color', color);
+      formData.append('quantity', quantity.toString());
+      formData.append('price', (price * quantity).toString());
+      
+      // 添加文件名和 gcode 路径（指向后端已有的文件）
+      if (modelFile.name) {
+        formData.append('name', modelFile.name);
+      }
+      
+      if (gcodePath) {
+        formData.append('gcodeLocalName', gcodePath);
+      }
+
+      const response = await fetch('/api/cart/add', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: formData,
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        // 后端返回的商品数据，添加到本地购物车
+        if (data.item) {
+          const fileName = modelFile.name || uploadedFilename || data.item.name || '3D Print';
+          const limitedName = extractTitleFromFilename(fileName);
+          
+          addItem({
+            id: data.item.id || Date.now().toString(),
+            title: limitedName,
+            price: price,
+            thumbnail: data.item.thumbnail || thumbnailDataUrl,
+            material: material,
+            color: color,
+            name: uploadedFilename,
+            gcodeLocalName: gcodePath || data.item.gcodeLocalName,
+          }, quantity);
+        } else {
+          addItem({
+            id: Date.now().toString(),
+            title: extractTitleFromFilename(modelFile.name),
+            price: price,
+            thumbnail: thumbnailDataUrl,
+            material: material,
+            color: color,
+            name: uploadedFilename,
+            gcodeLocalName: gcodePath,
+          }, quantity);
+        }
+        
+        setIsAddedToCart(true);
+        // 商品添加成功后跳转到 checkout 页面
+        navigate('/checkout');
+      } else {
+        setError(data.error || 'Failed to add item to cart');
+      }
+    } catch (err: any) {
+      console.error('Checkout error:', err);
+      setError(err.message || 'Failed to process checkout');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -587,20 +688,21 @@ const ModelOrderPage: React.FC = () => {
                   {loading
                     ? 'Calculating'
                     : price === null
-                    ? 'Estimate Price to Start'
+                    ? 'Estimate Price'
                     : `$${(price * quantity).toFixed(2)}`}
                 </button>
 
+                {price !== null && (
+                  <div className="flex w-full gap-4">
+                    <button onClick={handleAddToCart} disabled={!modelLoaded || price === null || loading} className="flex-1 flex justify-center items-center bg-transparent border-2 border-[#0891b2] text-white font-semibold py-3 rounded-lg hover:bg-[#0891b2] transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                      Add to Cart
+                    </button>
 
-                <div className="flex w-full gap-4">
-                  <button onClick={handleAddToCart} disabled={!modelLoaded || price === null || loading} className="flex-1 flex justify-center items-center bg-gray-800 text-white border border-gray-700 font-semibold py-3 rounded-lg hover:bg-[#22D3EE] hover:text-black hover:border-[#22D3EE] transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-gray-800 disabled:hover:text-white disabled:hover:border-gray-700">
-                    Add to Cart
-                  </button>
-
-                  <button onClick={handleCheckout} disabled={!modelLoaded || price === null} className="flex-1 flex justify-center items-center bg-[#22D3EE] text-black font-semibold py-3 rounded-lg hover:bg-[#22D3EE]/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-                    Checkout
-                  </button>
-                </div>
+                    <button onClick={handleCheckout} disabled={!modelLoaded || price === null || loading} className="flex-1 flex justify-center items-center bg-transparent border-2 border-[#0891b2] text-white font-semibold py-3 rounded-lg hover:bg-[#0891b2] transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                      {loading ? 'Processing...' : 'Checkout'}
+                    </button>
+                  </div>
+                )}
 
               </div>
             </div>

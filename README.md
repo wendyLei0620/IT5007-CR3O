@@ -2,8 +2,8 @@
 
 ## Team Members
 - **LEI SHUYANG** — Matric: A0314599N
-- **Yan LIu** — Matric: A0314572H  
-- **Name 3** — Matric: XXXXXXXX  
+- **LIU YAN** — Matric: A0314572H  
+- **WU XINGXIA** — Matric: A0314585Y 
 
 ---
 
@@ -80,45 +80,232 @@ All backend and execution services are **containerized with Docker** and orchest
 ## 1.3 Legal & Competition Analysis
 
 ### 1.3.1 Open Source & Licenses
-- Libraries used: [list major open source libraries]  
-- Their licenses: [MIT, Apache, etc.]
+**Frontend Libraries:**
+| Library | License | Purpose |
+|---------|---------|---------|
+| React | MIT | UI framework |
+| Vite | MIT | Build tool and dev server |
+| TypeScript | Apache 2.0 | Type-safe development |
+| Tailwind CSS | MIT | Utility-first styling |
+| React Router DOM | MIT | Client-side routing |
+| three.js | MIT | 3D model rendering |
+| Framer Motion | MIT | Animation library |
+| GSAP | Standard/Business | Animation library |
+| Lucide React | ISC | Icon library |
+| React Colorful | MIT | Color picker component |
+| @react-three/fiber | MIT | React renderer for three.js |
+| @react-three/drei | MIT | Useful helpers for react-three-fiber |
+
+**Backend Libraries:**
+| Library | License | Purpose |
+|---------|---------|---------|
+| Express | MIT | Web framework |
+| TypeScript | Apache 2.0 | Type-safe development |
+| Mongoose | MIT | MongoDB object modeling |
+| MongoDB | SSPL | Database |
+| Redis | BSD 3-Clause | In-memory data store |
+| BullMQ | MIT | Job queue library |
+| ioredis | MIT | Redis client |
+| JWT (jsonwebtoken) | MIT | JSON Web Token creation |
+| bcryptjs | MIT | Password hashing |
+| Multer | MIT | File upload middleware |
+| Axios | MIT | HTTP client |
+| CORS | MIT | Cross-Origin Resource Sharing |
+| Dotenv | BSD 2-Clause | Environment variable management |
+| Stripe | MIT | Payment processing |
+| Socket.IO | MIT | Real-time communication |
+| Express Rate Limit | MIT | Rate limiting middleware |
+| AWS SDK (S3) | Apache 2.0 | AWS S3 cloud storage |
+| Nodemailer | MIT | Email sending |
+
+**Third-Party Services & Engines:**
+| Service | License | Purpose |
+|---------|---------|---------|
+| Cura Engine | AGPL v3 | 3D model slicing |
+| OctoPrint API | AGPL v3 | Printer control & monitoring |
+| SketchFab API | Proprietary | 3D model gallery |
 
 ### 1.3.2 Whether our project will be open sourced
-[Yes/No + reasons]
+**No.** Our project will not be open sourced because:
+- It contains proprietary business logic and customer data management features
+- Integration with third-party APIs (AWS, Stripe, OctoPrint) requires confidential credentials
+- The platform is designed as a commercial product with potential monetization through printing services
+- However, we acknowledge and respect all open-source dependencies and their respective licenses
 
-### 1.3.3 Protection Against Copying
-- [method 1]  
-- [method 2]
+### 1.3.3 Competition Analysis
+**Competitors:**
+- **Thingiverse**
+  - Strengths:
+    - Large community base and extensive model library
+  - Weaknesses:
+    - Limited printing integration and fragmented workflow
 
-### 1.3.4 Competition Analysis
-Competitors:
-- **Competitor A** — strengths/weaknesses  
-- **Competitor B** — strengths/weaknesses  
+- **OctoPrint**
+  - Strengths:
+    - Powerful printer control capabilities
+  - Weaknesses:
+    - Only handles printing, no design/upload capabilities, and requires local network setup
 
-Our Advantages:
-- [advantage 1]  
-- [advantage 2]
+- **Prusa Slicer**
+  - Strengths:
+    - Advanced slicing features and high-quality output
+  - Weaknesses:
+    - Desktop-only application; users must manually generate G-code, transfer files to printer storage, and initiate prints manually
 
-### 1.3.5 Borrowed Code Declaration
-We borrowed code from:
-- [repo link] — what part + why  
-- [repo link] — what part + why  
-*Instructor approval obtained where necessary.*
+- **Creality Print**
+  - Strengths:
+    - Cloud-based slicing, integrated with Creality printers, and user-friendly interface
+  - Weaknesses:
+    - Limited to Creality hardware, users must own specific Creality printer models, requires local network connection (LAN) setup, and proprietary ecosystem
+
+**Our Advantages:**
+- **Platform Strengths (Technical & Architecture):**
+   - **Unified Platform:** All-in-one solution enabling seamless upload-to-print workflow with automated slicing, queuing, and printing without manual intervention or tool switching
+   - **Cloud-Based:** Accessible anywhere, not limited to desktop applications
+   - **Hardware Agnostic:** Works with any OctoPrint-enabled printer, not locked to specific manufacturers or models
+
+- **User Benefits (Experience & Accessibility):**
+   - **No Hardware Required:** Users only need model files to upload from anywhere; no need to own or manage a 3D printer
+   - **User-Friendly Interface:** Intuitive 3D preview and drag-and-drop upload for beginners
+   - **Abstracted Complexity:** Users don't need to understand printer configuration, network setup, or technical printing details—they focus only on model design and specifications
+
+
+### 1.3.4 Borrowed Code Declaration
+
+**Frontend:**  
+No code was directly copied from external sources. UI design inspiration was drawn from various online references and reimplemented independently using Tailwind CSS.
+
+*Third-party npm packages used are listed in package.json.*
+
+**Backend:**  
+We did **not borrow** significant code from external repositories. Some implementation was assisted by AI code generation tools to accelerate development, including:
+- Authentication and JWT token handling
+- Email verification workflows
+- MongoDB query patterns and Mongoose schemas
+- Error handling middleware
+- API route structure and controller patterns
+
+All AI-generated code was thoroughly reviewed, tested, and integrated to ensure code quality, security, and alignment with project requirements.
 
 ---
 
 # 2. Implementation & Features
 
 ## 2.1 Front-end
-- React routing  
-- Responsive UI with Tailwind  
-- File upload (e.g., model upload)  
-- Real-time updates  
-- Form validation  
-- Animations / transitions  
-- Novel features:
-  - [feature 1]  
-  - [feature 2]
+
+Our frontend is built with **React**, **Vite**, and **TypeScript**, designed to provide a seamless, interactive user experience for 3D model management, visualization, and order processing.
+
+---
+
+### Architecture Overview
+
+| Module | Responsibility | Key Technologies |
+|--------|----------------|----------------|
+| **Pages & Routing** | Main application routes and page layouts for upload, model customization, checkout, user profile, and job tracking | React Router, TypeScript |
+| **Components** | Reusable UI components including 3D viewer, navigation, gallery, cart drawer, and form controls | React, Tailwind CSS |
+| **State Management** | Global state for user authentication, shopping cart, and UI states | React Context API |
+| **3D Visualization** | Real-time 3D model preview and interaction | three.js, STL file parsing |
+| **Styling & Design** | Responsive, modern UI with animations and transitions | Tailwind CSS, custom CSS animations |
+| **API Communication** | Async data fetching and real-time updates from backend | Fetch API, Socket.IO |
+
+---
+
+### Key Features & Components
+
+**Authentication & User Management**
+- User registration and login with JWT token storage
+- Email verification workflow
+- Protected routes with authentication middleware
+- User profile page for managing saved addresses
+
+**3D Model Management**
+- Upload STL files with drag-and-drop support
+- Real-time 3D model preview using three.js
+- Interactive model manipulation (rotate, zoom, pan)
+- Model estimation with dynamic pricing based on volume and material
+
+**Shopping Cart & Checkout**
+- Add/remove items from cart with persistent storage
+- Cart drawer for quick item review
+- Multi-step checkout process with address management
+- Save and auto-populate user addresses from previous orders
+- Order confirmation with success modal
+
+**Gallery & Product Display**
+- Interactive infinite menu gallery using WebGL
+- Showcase of pre-designed models and services
+- Responsive image gallery with loading states
+
+**Real-time Features**
+- Live job status tracking via Socket.IO
+- Real-time print progress updates
+- Loading animations and error handling
+- Toast notifications for user feedback
+
+**Responsive Design**
+- Mobile-first approach with Tailwind CSS
+- Adaptive layouts for desktop, tablet, and mobile
+- Smooth animations and transitions
+- Loading page with Sketchfab 3D model embed for first-time visitors
+
+---
+
+### Routes & Pages
+
+| Route | Purpose | Key Features |
+|-------|---------|-------------|
+| `/` | Landing page | Hero section with 3D model, services overview, gallery, FAQ |
+| `/upload` | Model upload & customization | STL upload, 3D preview, estimate pricing, add to cart |
+| `/model-upload/:uid` | Print customization & order | 3D visualization, material/size selection, checkout option |
+| `/checkout` | Order completion | Address management, order summary, payment confirmation |
+| `/profile` | User dashboard | Saved addresses, order history, account settings |
+| `/signup` / `/login` | Authentication | User registration and login forms |
+| `/verify-email` | Email verification | Token validation and account activation |
+| `/jobs/:jobId` | Job tracking | Real-time print job status and progress monitoring |
+
+---
+
+### State Management
+
+**Authentication Context**
+- Stores user information and JWT token
+- Handles login/logout flow
+- Protects routes based on authentication status
+
+**Cart Context**
+- Manages shopping cart items
+- Handles add/remove/update operations
+- Persists cart state to localStorage
+- Integrates with checkout workflow
+
+**UI Context**
+- Controls modal and drawer visibility
+- Manages loading states and notifications
+- Handles form validation states
+
+---
+
+### Novel Features
+
+- **WebGL Gallery with InfiniteMenu:** Custom infinite scrolling 3D menu system using WebGL for immersive product browsing
+- **Real-time 3D Preview:** Instant STL file visualization with three.js for immediate feedback during model customization
+- **Automatic Address Population:** Smart address management that auto-fills previous addresses and user registration email
+- **Integrated Loading Experience:** First-time visitor Sketchfab 3D model embed for engaging onboarding
+- **Seamless Upload-to-Checkout Flow:** One-click checkout from model upload page that automatically adds item to cart
+
+---
+
+### Technologies & Dependencies
+
+- **React 18+** — UI framework
+- **Vite** — Fast build tool and development server
+- **TypeScript** — Type-safe development
+- **Tailwind CSS** — Utility-first styling
+- **React Router** — Client-side routing
+- **three.js** — 3D model rendering
+- **Socket.IO Client** — Real-time communication
+
+---
 
 ## 2.2 Back-end
 
@@ -178,8 +365,8 @@ Our backend is built with **Node.js/Express** and **TypeScript**, designed to be
 **Address Management (`/addresses`)**  
 - `POST /addresses/add` - Add address for an order
 - `GET /addresses/` - Get all addresses
-- `PUT /addresses/:addressId` - Edit an adress by ID
-- `DELETE /addresses/:addressId` - Delete an adress by ID
+- `PUT /addresses/:addressId` - Edit an address by ID
+- `DELETE /addresses/:addressId` - Delete an address by ID
 
 **Print Jobs (`/print`)**  
 - `POST /print/` - Submit printing jobs to the BullMQ queue
