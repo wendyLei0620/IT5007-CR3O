@@ -138,7 +138,7 @@ const Checkout: React.FC = () => {
         postalCode: postCode
       };
 
-      const res = await fetch('api/addresses/add', {
+      const res = await fetch('/api/addresses/add', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -159,14 +159,6 @@ const Checkout: React.FC = () => {
       } else {
         throw new Error(json?.error || 'Failed to save address');
       }
-
-      // 可选：保存返回的 addressId 以便后续下单使用
-      const addressId = json?.data?._id;
-      if (addressId) localStorage.setItem('selectedAddressId', addressId);
-
-      // 进入下一步 UI
-      setPersonalOpen(false);
-      setPaymentOpen(true);
     } catch (err: any) {
       console.error('Save address error:', err);
       setError(err?.message || 'Failed to save address');
