@@ -22,7 +22,7 @@ export async function enqueuePrint(data: { filename: string; octoUrl?: string; a
   return job;
 }
 
-export async function enqueuePrintFromOrder(orderId: string) {
+export async function enqueuePrintFromOrder(orderId: any) {
   const order = await getOrderById(orderId);
   if (!order) throw new Error('Order not found');
   

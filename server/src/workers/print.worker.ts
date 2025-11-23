@@ -5,24 +5,49 @@ import FormData from 'form-data';
 import IORedis from 'ioredis';
 import { Worker, Job } from 'bullmq';
 import Order from '../models/order.model.js';
+import { Types } from 'mongoose';
 
 const UPLOAD_DIR = process.env.UPLOAD_DIR || '/usr/src/app/uploads/gcode';
 const REDIS_URL = process.env.REDIS_URL || 'redis://redis:6379';
 const redisClient = new (IORedis as any)(REDIS_URL);
 
+// 避免 ioredis 未处理的错误导致进程退出
+redisClient.on('error', (err: any) => {
+  console.error('print.worker: redis error', err?.message || err);
+});
+redisClient.on('connect', () => {
+  console.log('print.worker: redis connected');
+});
 
-async function reconnectPrinter(octoUrl: string, apiKey: string) {
-    try {
-        await axios.post(`${octoUrl.replace(/\/$/, '')}/api/connection`,{
-            command: "connect"
-        }, {
-            headers: { 'X-Api-Key': apiKey },
-        });
-        console.log('Printer reconnect successfully');
-    } catch (error: any) {
-        console.error('Reconnect printer error:', error?.message || error);
-        throw new Error('Failed to reconnect printer');
+async function reconnectPrinter(octoUrl: string, apiKey: string, options?: { maxAttempts?: number; initialDelayMs?: number; backoff?: number; pauseDelayMs?: number}) {
+    const maxAttempts = options?.maxAttempts ?? 5;
+    const initialDelayMs = options?.initialDelayMs ?? 1000;
+    const backoff = options?.backoff ?? 2;
+    const pauseDelayMs = options?.pauseDelayMs ?? 5 * 60 * 1000;
+
+    let attempt = 0;
+    let delay = initialDelayMs;
+    const url = `${octoUrl.replace(/\/$/, '')}/api/connection`;
+
+    while (attempt < maxAttempts) {
+        attempt++;
+        try {
+            await axios.post(url, { command: "connect" }, { headers: { 'X-Api-Key': apiKey }, timeout: 10000 });
+            console.log('Printer reconnect successfully on attempt', attempt);
+            return { ok: true, attempts: attempt };
+        }catch (err: any) {
+            console.warn(`Printer reconnect attempt ${attempt} failed:`, err?.message || String(err));
+            if (attempt >= maxAttempts) {
+                console.error(`Reconnect failed after ${attempt} attempts, pausing further immediate retries for ${pauseDelayMs}ms`);
+                return { ok: false, attempts: attempt, paused: true, pauseDelayMs};
+            }
+            // 等待并指数退避
+            const jitter = Math.floor(Math.random() * 300);
+            await new Promise(r => setTimeout(r, delay + jitter));
+            delay = Math.min(delay * backoff, 60 * 1000);
+        } 
     }
+    return { ok: false, attempts: attempt, paused: true, pauseDelayMs};
 }
 
 async function uploadAndStartPrint(filename: string, octoUrl: string, apiKey: string, job: Job) {
@@ -133,7 +158,15 @@ const worker = new Worker('print-jobs', async (job: Job) => {
     try {
     await job.updateProgress({ stage: 'starting', percent: 0 });
     // 尝试 reconnect printer，防止断线
-    await reconnectPrinter(octoUrl, apiKey);
+    const reconnectResult = await reconnectPrinter(octoUrl, apiKey, { maxAttempts: 5, initialDelayMs: 1000, backoff: 2, pauseDelayMs: 5 * 60 * 1000 });
+    if(!reconnectResult.ok) {
+        // publish paused state and mark job progress
+        const pausedPayload = { jobId: job.id, stage: 'paused', message: `Reconnect failed after ${reconnectResult.attempts} attempts; paused for ${reconnectResult.pauseDelayMs}ms`, timestamp: Date.now() };
+        try { await job.updateProgress(pausedPayload); } catch (e) { /* ignore */ }
+        try { await redisClient.publish(`job-progress:${job.id}`, JSON.stringify(pausedPayload)); } catch (e) { /* ignore */ }
+        // 抛出错误使 job 进入 failed（或由队列策略决定重试），同时表明是 pause 情况
+        throw new Error(`Reconnect paused after ${reconnectResult.attempts} attempts`);
+    }
     const res = await uploadAndStartPrint(filename, octoUrl, apiKey, job);
     // upload + select 完成，开始监控 OctoPrint 打印进度
     const monitorResult = await monitorOctoPrintJob(job, octoUrl, apiKey, { pollMs: 4000, timeoutMs: 2000 * 60 * 60 });
@@ -145,7 +178,11 @@ const worker = new Worker('print-jobs', async (job: Job) => {
 
     // update order status after print completed
     if (orderId && monitorResult.ok) {
-        await Order.findByIdAndUpdate(orderId, { status: 'finished printing', updatedAt: new Date() });
+        if (Types.ObjectId.isValid(orderId)) {
+            await Order.findByIdAndUpdate(orderId, { status: 'finished printing', updatedAt: new Date() });
+        } else {
+            await Order.findOneAndUpdate({ orderNumber: orderId }, { status: 'finished printing', updatedAt: new Date() });
+        }
     }
     // 将 upload 返回与监控结果合并返回给 job.returnvalue
     return { ok: true, remotePath: res.remotePath, monitor: monitorResult };
@@ -155,6 +192,7 @@ const worker = new Worker('print-jobs', async (job: Job) => {
   }
 }, { connection: { host: redisCfg.host, port: redisCfg.port } })
 
+worker.on('error', err => console.error('print.worker: worker error', err));
 worker.on('completed', job => console.log('print.worker: job completed', job.id));
 worker.on('failed', (job, err) => console.error('print.worker: job failed', job?.id, err));
 console.log('print.worker: listening on print-jobs');
